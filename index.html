@@ -104,18 +104,18 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 #sky2 { --tray: 204px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: start; }
 #sky2 .view { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 #sky2 .view.off { visibility: hidden; }
-#sky2 #boardPanel { contain: size; align-self: stretch; }
+#sky2 #boardPanel { contain: size; align-self: stretch; min-height: 0; }
 #sky2 #boardPanel.off { overflow: hidden; }
-/* one sticker list in a fixed-size box that scrolls: character stickers and received stickers sit together, no section labels */
-#sky2 #boardPanel:not(.off) { contain: none; height: var(--tray, 196px); max-height: var(--tray, 196px); padding: 2px 2px 6px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+/* one sticker list in a box exactly as tall as the item box it replaces (the height is synced in script),
+   and the list scrolls inside that box: character stickers and received stickers sit together, no section labels */
+#sky2 #boardPanel:not(.off) { contain: none; height: var(--tray, 196px); min-height: 0; padding: 2px 2px 6px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }
 #sky2 #boardBtn { grid-area: 1 / 2; align-self: start; margin-top: 30px; }
 #boardBtn { flex: none; font-size: 20px; line-height: 1; padding: 6px 12px; }
 #boardBtn[aria-pressed="true"] { border-color: var(--gold); background: rgba(255, 217, 138, 0.18); }
 #nextHint { white-space: pre-line; }
-.tk.ch { width: 60px; height: 60px; padding: 3px; }
-.tk.ch svg { width: 100%; height: 100%; }
+/* every tile is the same size, whichever sticker it holds */
 .trayrow { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px; }
-.tk { width: 46px; height: 46px; padding: 4px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); display: grid; place-items: center; }
+.tk { width: 46px; height: 46px; padding: 5px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
 .tk svg { width: 100%; height: 100%; display: block; }
 .accs { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip.locked { opacity: 0.55; }
@@ -147,7 +147,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   .cue { font-size: 38px; min-height: calc(1.35em * 2); }
   #sky2 { --tray: 190px; }
   .tk { width: 56px; height: 56px; }
-  .tk.ch { width: 84px; height: 84px; }
   .trayrow { max-width: 800px; }
 }
 
@@ -961,12 +960,12 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     clearTimeout(fitT);
     fitT = setTimeout(function () {
       if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 100) return;
-      fitStage();
+      fitStage(); syncBoardHeight();
     }, 120);
   }
   window.addEventListener('resize', fitOnResize);
   window.addEventListener('orientationchange', function () { setTimeout(fitStage, 260); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitStage(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitStage(); syncBoardHeight(); });
 
   // ---------- state ----------
   var charIdx = 0, routineIdx = 0;
@@ -1005,9 +1004,22 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       prog.total = o.total != null ? (+o.total || 0) : (+o.stars || 0);
       prog.glassesOn = !!o.glassesOn; prog.hatOn = !!o.hatOn; prog.neckOn = !!o.neckOn;
       prog.stickers = (o.stickers || []).slice(-80); prog.tray = (o.tray || []).slice(-80); prog.sample = !!o.sample;
+      prog.tidy = !!o.tidy;
     } catch (e) {}
   }
   function saveProg() { try { localStorage.setItem('yoga-progress', JSON.stringify(prog)); } catch (e) {} }
+  // The one sticker she really earned is the bee. Older builds dropped a test badge (s0) into the list; it goes once,
+  // and the bee is put back if it is nowhere to be found, so the list starts with the nine characters and the bee only.
+  function tidyTray() {
+    if (prog.tidy) return;
+    var bee = 'f:bee';
+    prog.tray = (prog.tray || []).filter(function (t) { return t && t.k && t.k !== 's0'; });
+    prog.stickers = (prog.stickers || []).filter(function (s) { return s && s.k && s.k !== 's0'; });
+    var hasBee = prog.tray.some(function (t) { return t.k === bee; }) || prog.stickers.some(function (s) { return s.k === bee; });
+    if (!hasBee) prog.tray.unshift({ k: bee });
+    prog.tidy = true;
+    saveProg();
+  }
   function accOpen(k) { return PREVIEW_ALL || prog.total >= ACC_AT[k]; }
   function applyAcc() { glassesOn = accOpen('glasses') && prog.glassesOn; hatOn = accOpen('hat') && prog.hatOn; neckOn = accOpen('neck') && prog.neckOn; }
   function specialIdx(id) { return SPECIALS.indexOf(id); }
@@ -1032,26 +1044,52 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     '<path d="M0 6L-3 12H3Z" fill="#c9b8ff"/><ellipse cx="0" cy="-3" rx="9" ry="11" fill="#7ad0c0" stroke="#4fb0a0" stroke-width="1.2"/><ellipse cx="-3" cy="-7" rx="2.4" ry="3.6" fill="#fff" opacity="0.6"/>',
     '<path d="M0 -14Q2 -2 14 0Q2 2 0 14Q-2 2 -14 0Q-2 -2 0 -14Z" fill="#bfe6ff" stroke="#8fcaf0" stroke-width="1" stroke-linejoin="round"/>'
   ];
-  // nine character stickers cut from the 3x3 sheet; they sit on the stage at twice a badge sticker's size
+  // nine character stickers cut from the 3x3 sheet
   var CSTICK = [
     { f: 'hello-kitty', n: '헬로키티' }, { f: 'my-melody', n: '마이멜로디' }, { f: 'kuromi', n: '쿠로미' },
     { f: 'cinnamoroll', n: '시나모롤' }, { f: 'pompompurin', n: '폼폼푸린' }, { f: 'pochacco', n: '포차코' },
     { f: 'keroppi', n: '케로피' }, { f: 'little-twin-stars', n: '리틀트윈스타' }, { f: 'my-sweet-piano', n: '마이스위트피아노' }
   ];
-  var BADGE = 27;   // a badge sticker (SK) measures about 27 units across on the stage
-  var CHBOX = BADGE * 2;   // character stickers: exactly twice that
+  // Every sticker is drawn at one size, whichever art it comes from: a character cut-out, a little badge or a
+  // friend's chip. Each art is measured once, then scaled and centred so it fills a SZ square - on the stage
+  // and in the list alike, so two stickers of different kinds look the same size.
+  var SZ = 54;                       // sticker size in scene units
+  var STICK_VB = '-30 -30 60 60';    // one viewBox for every list tile
   function isChar(k) { return k.charAt(0) === 'c' && !!CSTICK[+k.slice(1)]; }
-  function stickerSvg(k) {
+  function rawSvg(k) {
     if (k.charAt(0) === 'f') { var c = charById(k.slice(2)); return c ? '<g transform="translate(0 2) scale(0.5)">' + chipInner(c) + '</g>' : ''; }
     if (isChar(k)) {
-      var st = CSTICK[+k.slice(1)], h = CHBOX / 2;
+      var st = CSTICK[+k.slice(1)], h = SZ / 2;
       return '<image href="stickers/' + st.f + '.png" xlink:href="stickers/' + st.f + '.png" x="' + (-h) + '" y="' + (-h) +
-             '" width="' + CHBOX + '" height="' + CHBOX + '" preserveAspectRatio="xMidYMid meet"/>';
+             '" width="' + SZ + '" height="' + SZ + '" preserveAspectRatio="xMidYMid meet"/>';
     }
     return SK[+k.slice(1)] || '';
   }
-  function viewBoxOf(k) { return isChar(k) ? '-34 -34 68 68' : '-20 -20 40 40'; }
-  function hitOf(k) { return isChar(k) ? CHBOX * 0.5 : 22; }
+  var fitBox = {}, measureSvg = null;
+  function fitOf(k) {                 // how much this art must be scaled and shifted to fill the sticker box
+    if (fitBox[k]) return fitBox[k];
+    if (!measureSvg) {
+      measureSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      measureSvg.setAttribute('viewBox', '-200 -200 400 400');
+      measureSvg.setAttribute('aria-hidden', 'true');
+      measureSvg.style.cssText = 'position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:hidden;pointer-events:none';
+      document.body.appendChild(measureSvg);
+    }
+    var f = { k: 1, x: 0, y: 0 };
+    try {
+      measureSvg.innerHTML = '<g>' + rawSvg(k) + '</g>';
+      var b = measureSvg.firstElementChild.getBBox(), mx = Math.max(b.width, b.height);
+      if (mx > 0) f = { k: SZ / mx, x: -(b.x + b.width / 2), y: -(b.y + b.height / 2) };
+    } catch (err) {}
+    fitBox[k] = f;
+    return f;
+  }
+  function stickerSvg(k) {
+    var f = fitOf(k);
+    return '<g transform="scale(' + f.k.toFixed(4) + ') translate(' + f.x.toFixed(2) + ' ' + f.y.toFixed(2) + ')">' + rawSvg(k) + '</g>';
+  }
+  function viewBoxOf(k) { return STICK_VB; }
+  function hitOf(k) { return SZ * 0.5; }
   function randSticker() {
     var pool = SK.map(function (_, i) { return 's' + i; }).concat(CHARS.map(function (c) { return 'f:' + c.id; }));
     var have = prog.stickers.concat(prog.tray).map(function (s) { return s.k; });
@@ -1060,7 +1098,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     return src[Math.floor(Math.random() * src.length)];
   }
   function placeSticker(k) {
-    var x, y, tries = 0, half = isChar(k) ? hitOf(k) : 0;
+    var x, y, tries = 0, half = Math.round(SZ * 0.42);
     do {
       x = 24 + half + Math.random() * (352 - 2 * half);
       y = -18 + half + Math.random() * (232 - 2 * half);
@@ -1098,6 +1136,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     });
     box.appendChild(row);
   }
+  // The board keeps exactly the height the item box has, so opening it never pushes the page around;
+  // the list inside scrolls when it outgrows that height.
+  function syncBoardHeight() {
+    var iv = $('itemView'), bp = $('boardPanel');
+    if (!iv || !bp) return;
+    var h = Math.round(iv.getBoundingClientRect().height);
+    if (h > 0) bp.style.height = h + 'px';
+  }
 
   // ---------- sticker board: tray, stick on / peel off, drag, pinch-zoom (only while the board is open) ----------
   var editSt = false, ptrs = {}, dragS = null;
@@ -1108,6 +1154,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     $('itemView').classList.toggle('off', on); $('boardPanel').classList.toggle('off', !on);
     var b = $('boardBtn'); b.setAttribute('aria-pressed', String(on));
     if (on) renderTray();
+    syncBoardHeight();
   }
   function svgPt(e) {
     var sc = $('scene'), pt = sc.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
@@ -1120,9 +1167,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
     try { scn.setPointerCapture(e.pointerId); } catch (err) {}
     var ids = Object.keys(ptrs);
-    if (dragS && ids.length === 2) {            // second finger: pinch the sticker being held
+    if (dragS && ids.length === 2) {            // second finger: pinching and twisting the sticker being held, at once
       var p1 = ptrs[ids[0]], p2 = ptrs[ids[1]];
-      dragS.pinch = { d0: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, s0: dragS.s.s }; dragS.moved = true; return;
+      dragS.pinch = {
+        a: +ids[0], b: +ids[1],
+        d0: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, s0: dragS.s.s,
+        a0: Math.atan2(p2.y - p1.y, p2.x - p1.x), r0: +dragS.s.r || 0
+      };
+      dragS.moved = true; return;
     }
     if (dragS) return;
     var p = svgPt(e);
@@ -1139,11 +1191,21 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     if (!editSt || !ptrs[e.pointerId]) return;
     ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
     if (!dragS) return;
-    var ids = Object.keys(ptrs);
-    if (dragS.pinch && ids.length >= 2) {
-      var p1 = ptrs[ids[0]], p2 = ptrs[ids[1]];
-      dragS.s.s = +clamp(dragS.pinch.s0 * Math.hypot(p1.x - p2.x, p1.y - p2.y) / dragS.pinch.d0, 0.4, 3.6).toFixed(2);
-    } else if (e.pointerId === dragS.id) {
+    if (dragS.pinch) {                          // scale from the fingers' distance, angle from their line: both at once
+      var pa = ptrs[dragS.pinch.a], pb = ptrs[dragS.pinch.b];
+      if (pa && pb) {
+        var d = Math.hypot(pa.x - pb.x, pa.y - pb.y);
+        dragS.s.s = +clamp(dragS.pinch.s0 * d / dragS.pinch.d0, 0.4, 3.6).toFixed(2);
+        var da = Math.atan2(pb.y - pa.y, pb.x - pa.x) - dragS.pinch.a0;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        var rr = dragS.pinch.r0 + da * 180 / Math.PI;
+        dragS.s.r = +((((rr + 180) % 360) + 360) % 360 - 180).toFixed(1);
+        renderStickers(); e.preventDefault(); return;
+      }
+      dragS.pinch = null;
+    }
+    if (e.pointerId === dragS.id) {
       if (!dragS.moved && Math.hypot(e.clientX - dragS.sx, e.clientY - dragS.sy) > 8) dragS.moved = true;
       if (dragS.moved) {
         var p = svgPt(e);
@@ -1363,6 +1425,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     var g = nextGoal();
     $('nextHint').textContent = '여러 날에 나눠서 해도 돼요.';
     $('goalHint').textContent = g ? (g.at - t) + '번 더 하면 ' + g.name + ' 열려요.' : '모든 친구가 열렸어요!';
+    syncBoardHeight();
     [['glassBtn', 'glasses'], ['hatBtn', 'hat'], ['neckBtn', 'neck']].forEach(function (p) {
       var b = $(p[0]), k = p[1];
       if (!accOpen(k)) { b.textContent = ACC_NAME[k]; b.disabled = true; b.setAttribute('aria-pressed', 'false'); }
@@ -1444,6 +1507,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     $('play').hidden = m !== 'play';
     if (m === 'play') setEdit(false);
     fitStage();
+    if (m === 'home') syncBoardHeight();
   }
   function startRoutine() {
     unlockAudio();
@@ -1601,12 +1665,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   // @@APP_INIT
   load(); loadProg();
   if (!isOpen(CHARS[charIdx].id)) charIdx = 0;
-  if (!prog.sample) { prog.sample = true; prog.tray.push({ k: 's0' }); saveProg(); }
+  tidyTray();
   applyAcc();
   applyChar(CHARS[charIdx]);
   buildPickers();
   renderStickers(); renderTray();
   showMode('home');
+  syncBoardHeight();
   render();
   requestAnimationFrame(frame);
   window.__yoga = { setAcc: function (o) { Object.assign(prog, o); applyAcc(); applyChar(CHARS[charIdx]); }, setChar: function (i) { charIdx = i; applyChar(CHARS[i]); },  Z: Z, ROUTINES: ROUTINES, CHARS: CHARS, drawVec: drawVec, applyChar: applyChar, solve: solve, VIEWS: VIEWS, el: el, buildSched: buildSched, est: est, evalSched: evalSched, prog: prog, recordDone: recordDone, finish: finish, renderProgress: renderProgress };
