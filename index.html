@@ -186,6 +186,62 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   .startbar .main { min-height: 48px; font-size: 20px; padding: 0 18px; }
   .stack { padding-top: 8px; }
 }
+
+/* ---- 나만의 아이템: 아이가 적은 말로 만드는 아이템 ---- */
+.craftHint { margin: 0; font-size: 13px; color: var(--muted); }
+#bagPanel { max-height: 176px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+#craftBtn[disabled] { opacity: .5; }
+.cchip { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.cchip .pill { padding-right: 11px; }
+.cchip .cdel { width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; background: var(--soft);
+  border: 1px solid var(--line); color: var(--muted); font-size: 15px; line-height: 1; display: grid; place-items: center; }
+#craftWrap { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end; }
+#craftWrap[hidden] { display: none !important; }
+.craftBack { position: absolute; inset: 0; background: rgba(5, 3, 18, .58); border: 0; padding: 0; }
+#craftPanel { position: relative; z-index: 1; background: #201c46; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0;
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, .5); padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; gap: 8px; max-height: 66svh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#craftPanel .chead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#craftPanel h2 { margin: 0; }
+#craftPanel .x { background: none; border: 0; color: var(--muted); font-size: 26px; line-height: 1; padding: 0 8px; min-height: 34px; }
+.craftTop { display: flex; align-items: center; gap: 12px; }
+.craftPrev { flex: none; width: 76px; height: 76px; border-radius: 16px; background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--line); display: grid; place-items: center; }
+.craftPrev svg { width: 64px; height: 64px; display: block; overflow: visible; }
+.craftPrev .ph { font-size: 28px; opacity: .5; }
+.craftWho { min-width: 0; }
+.craftWho b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 19px; line-height: 1.3; word-break: keep-all; }
+.craftWho p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+#craftIn { width: 100%; font: 16px var(--font-body); color: var(--ink); background: rgba(8, 6, 26, .62);
+  border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+#craftIn::placeholder { color: #8f88b8; }
+.crow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.crow.scroll { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 2px; scrollbar-width: none; }
+.crow.scroll::-webkit-scrollbar { display: none; }
+.crow .lbl { font-size: 12px; color: var(--muted); width: 100%; }
+.cgroup { display: flex; flex-direction: column; gap: 5px; }
+#craftChips { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cgroup .lbl { font-size: 12px; color: var(--muted); }
+.hint { background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; font-size: 14px; min-height: 32px; white-space: nowrap; }
+.hint.sw { padding-left: 8px; }
+.hint i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0, 0, 0, .18); }
+.hint.ex { font-size: 13px; color: var(--ink); }
+#craftMsg { margin: 0; font-size: 13px; color: var(--gold); min-height: 1.15em; }
+.craftFoot { display: flex; gap: 8px; align-items: stretch; position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(32, 28, 70, 0) 0%, #201c46 22%); padding: 8px 0 2px; margin-top: -2px; }
+.craftFoot .main { flex: 1; min-height: 52px; font-size: 19px; padding: 0 18px; }
+.craftFoot .pill { min-height: 52px; }
+.craftFoot .main[disabled] { opacity: .45; }
+@media (min-width: 600px) { #craftPanel { max-width: 640px; margin: 0 auto; max-height: 72svh; } .craftPrev { width: 96px; height: 96px; } .craftPrev svg { width: 80px; height: 80px; } }
+@media (orientation: landscape) and (max-height: 540px) {
+  #craftPanel { max-width: 920px; max-height: 96svh; display: grid; grid-template-columns: minmax(280px, 44%) 1fr;
+    grid-template-areas: "head head" "top chips" "input chips" "foot chips"; grid-template-rows: auto auto auto auto;
+    column-gap: 18px; row-gap: 7px; align-items: start; }
+  #craftPanel .chead { grid-area: head; }
+  .craftTop { grid-area: top; }
+  #craftIn { grid-area: input; }
+  #craftChips { grid-area: chips; align-self: stretch; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .craftFoot { grid-area: foot; position: static; padding: 0; margin: 0; background: none; }
+}
 </style>
 
 <main class="wrap">
@@ -231,6 +287,11 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
           <circle id="handFar" r="5.5"/>
           <circle id="slvFar" r="8.5"/>
         </g>
+        <linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff9ecb"/><stop offset=".28" stop-color="#ffd166"/>
+          <stop offset=".52" stop-color="#8fe3a5"/><stop offset=".76" stop-color="#8fd3ff"/>
+          <stop offset="1" stop-color="#c3a9ff"/>
+        </linearGradient>
       </defs>
       <g id="stars"></g>
       <circle id="moonGlow" cx="344" cy="-6" r="46" fill="url(#glow)"/>
@@ -241,6 +302,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       <circle cx="350" cy="0" r="2.4" fill="#f1cf8e"/>
       <rect id="mat" x="30" y="252" width="340" height="14" rx="7" fill="#4a3f96" stroke="#6a5cc0" stroke-width="1"/>
       <g id="fig" stroke="none">
+        <g id="cBack"></g>
         <path id="tailP"/>
         <circle id="tailTip" r="8"/>
         <use id="armFarBack" href="#armFarG"/>
@@ -249,6 +311,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
         <circle id="footFar" r="7"/>
         <path id="neck"/>
         <path id="torso" stroke-width="3" stroke-linejoin="round"/>
+        <g id="cNeck"></g>
         <circle id="hipNear" r="9.5"/>
         <path id="legNearP"/>
         <circle id="footNear" r="7.5"/>
@@ -256,6 +319,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
         <path id="armNearP"/>
         <circle id="handNear" r="6"/>
         <circle id="slvNear" r="9"/>
+        <g id="cHand"></g>
         <g id="head" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <g id="hBack"></g>
           <circle id="hood" cx="0" cy="-2" r="21"/>
@@ -266,6 +330,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
           <circle cx="-11" cy="9" r="3" fill="#f49db8" opacity="0.6"/>
           <circle cx="11" cy="9" r="3" fill="#f49db8" opacity="0.6"/>
           <g id="hAcc"></g>
+          <g id="cHead"></g>
         </g>
       </g>
     </svg>
@@ -283,7 +348,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       <p id="nextHint"></p>
     </div>
     <div class="panel sky" id="sky2">
-      <div id="itemView" class="view"><p id="goalHint"></p><div id="itemPanel" class="accs"><button class="pill" id="glassBtn" type="button" aria-pressed="false">하트 안경</button><button class="pill" id="hatBtn" type="button" aria-pressed="false">잠자리 모자</button><button class="pill" id="neckBtn" type="button" aria-pressed="false">별 목걸이</button></div></div>
+      <div id="itemView" class="view"><p id="goalHint"></p><div id="bagPanel" class="accs"><button class="pill" id="glassBtn" type="button" aria-pressed="false">하트 안경</button><button class="pill" id="hatBtn" type="button" aria-pressed="false">잠자리 모자</button><button class="pill" id="neckBtn" type="button" aria-pressed="false">별 목걸이</button><button class="pill" id="craftBtn" type="button">+ 아이템 만들기</button></div><p class="craftHint" id="craftLock" hidden></p></div>
       <div id="boardPanel" class="view tray off"></div>
       <button class="pill" id="boardBtn" type="button" aria-pressed="false" aria-label="스티커판 열기·닫기">💫</button>
     </div>
@@ -324,6 +389,26 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   </section>
   </div>
 </main>
+
+<div id="craftWrap" hidden>
+  <button class="craftBack" id="craftBack" type="button" aria-label="닫기"></button>
+  <section id="craftPanel" role="dialog" aria-modal="true" aria-label="나만의 아이템 만들기">
+    <div class="chead"><h2 id="craftTitle">나만의 아이템 만들기</h2><button class="x" id="craftX" type="button" aria-label="닫기">×</button></div>
+    <div class="craftTop">
+      <div class="craftPrev" id="craftPrev" aria-hidden="true"><span class="ph">✨</span></div>
+      <div class="craftWho"><b id="craftName">무엇을 만들까요?</b><p id="craftParts">색깔, 모양, 아이템 이름을 넣어 봐요.</p></div>
+    </div>
+    <input id="craftIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="예: 분홍 별 왕관" aria-label="만들 아이템 이야기">
+    <div id="craftChips">
+      <div class="cgroup"><span class="lbl">색깔</span><div class="crow scroll" id="craftColors"></div></div>
+      <div class="cgroup"><span class="lbl">모양</span><div class="crow scroll" id="craftMotifs"></div></div>
+      <div class="cgroup"><span class="lbl">무엇에 달까요?</span><div class="crow scroll" id="craftTypes"></div></div>
+      <div class="cgroup"><span class="lbl">이렇게 말해 봐요</span><div class="crow scroll" id="craftEx"></div></div>
+    </div>
+    <p id="craftMsg" role="status"></p>
+    <div class="craftFoot"><button class="main" id="craftMake" type="button">만들기</button><button class="pill" id="craftCancel" type="button">닫기</button></div>
+  </section>
+</div>
 
 <script>
 (function () {
@@ -527,7 +612,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
   var el = {};
   ['armFarP', 'handFar', 'slvFar', 'armFarBack', 'armFarFront', 'hipFar', 'legFarP', 'footFar', 'neck', 'torso', 'hipNear', 'legNearP', 'footNear',
-   'armNearP', 'handNear', 'slvNear', 'head', 'mat', 'ring', 'tailP', 'tailTip', 'hood', 'face', 'hBack', 'hFront', 'hAcc'].forEach(function (id) { el[id] = $(id); });
+   'armNearP', 'handNear', 'slvNear', 'head', 'mat', 'ring', 'tailP', 'tailTip', 'hood', 'face', 'hBack', 'hFront', 'hAcc',
+   'cBack', 'cNeck', 'cHand', 'cHead'].forEach(function (id) { el[id] = $(id); });
   el.glow = $('moonGlow');
   function fill(node, c) { node.setAttribute('fill', c); }
 
@@ -591,6 +677,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     dot(el.hipFar, g.hp2); dot(el.footFar, g.f2);
     el.head.setAttribute('transform', 'translate(' + f1(g.h[0]) + ' ' + f1(g.h[1]) + ') rotate(' + g.hr.toFixed(1) + ')');
     drawTail(g);
+    drawCustom(g, v);
     var front = clamp((aw - 8) / 10, 0, 1);
     el.armFarBack.setAttribute('opacity', (1 - front).toFixed(2));
     el.armFarFront.setAttribute('opacity', front.toFixed(2));
@@ -1035,12 +1122,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       prog.total = o.total != null ? (+o.total || 0) : (+o.stars || 0);
       prog.glassesOn = !!o.glassesOn; prog.hatOn = !!o.hatOn; prog.neckOn = !!o.neckOn;
       prog.stickers = (o.stickers || []).slice(-80); prog.tray = (o.tray || []).slice(-80);
+      prog.custom = (o.custom || []).slice(-24);
       if (o.sound) prog.sound = o.sound;
     } catch (e) {}
   }
   // A brand-new device opens with nothing earned: no count, no stickers, an empty board. Everything below is
   // saved to this browser, so whatever she earns here stays here until she moves it with the backup code in ⚙️.
-  function saveProg() { prog.sound = { voice: voiceOn, chime: chimeOn, slow: slow }; try { localStorage.setItem('yoga-progress', JSON.stringify(prog)); } catch (e) {} }
+  function saveProg() { prog.sound = { voice: voiceOn, chime: chimeOn, slow: slow }; prog.custom = customItems.map(function (it) { return { t: it.text, on: !!customOn[it.id] }; }); try { localStorage.setItem('yoga-progress', JSON.stringify(prog)); } catch (e) {} }
   function accOpen(k) { return PREVIEW_ALL || prog.total >= ACC_AT[k]; }
   function applyAcc() { glassesOn = accOpen('glasses') && prog.glassesOn; hatOn = accOpen('hat') && prog.hatOn; neckOn = accOpen('neck') && prog.neckOn; }
   function specialIdx(id) { return SPECIALS.indexOf(id); }
@@ -1163,7 +1251,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   // the list inside scrolls when it outgrows that height. The 💫 button is placed on the chip line itself,
   // measured each time, so it stays level with the item chips in portrait, landscape and on any font size.
   function syncBoardHeight() {
-    var iv = $('itemView'), bp = $('boardPanel'), ip = $('itemPanel'), gh = $('goalHint'), bb = $('boardBtn');
+    var iv = $('itemView'), bp = $('boardPanel'), ip = $('bagPanel'), gh = $('goalHint'), bb = $('boardBtn');
     if (!iv || !bp) return;
     if (ip && gh && bb) {
       var off = Math.round(ip.getBoundingClientRect().top - gh.getBoundingClientRect().top);
@@ -1400,13 +1488,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   }
   function bakState() {
     return {
-      app: 'byeolbit-yoga', v: 2,
+      app: 'byeolbit-yoga', v: 3,
       total: prog.total,
       char: CHARS[charIdx].id,
       routine: ROUTINES[routineIdx].id,
       tray: prog.tray.map(function (t) { return t.k; }),
       stickers: prog.stickers.map(function (s) { return { k: s.k, x: s.x, y: s.y, r: s.r, s: s.s }; }),
       items: { glasses: !!prog.glassesOn, hat: !!prog.hatOn, neck: !!prog.neckOn },
+      custom: customItems.map(function (it) { return { t: it.text, on: !!customOn[it.id] }; }),
       sound: { voice: voiceOn, chime: chimeOn, slow: slow }
     };
   }
@@ -1435,17 +1524,19 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     if (o.routine) ROUTINES.forEach(function (r, i) { if (r.id === o.routine) routineIdx = i; });
     if (!isOpen(CHARS[charIdx].id)) charIdx = 0;
     if (o.sound) prog.sound = { voice: o.sound.voice !== false, chime: o.sound.chime !== false, slow: o.sound.slow !== false };
+    customFromSaved(o.custom || []);
     save(); saveProg(); applySound(); applyAcc(); applyChar(CHARS[charIdx]);
-    buildPickers(); renderStickers(); renderTray(); renderProgress(); syncBoardHeight();
-    setMsg('복원했어요. 지금까지 ' + prog.total + '번 · 스티커 ' + (prog.stickers.length + prog.tray.length) + '장.');
+    buildPickers(); renderStickers(); renderTray(); renderBag(); renderProgress(); syncBoardHeight();
+    setMsg('복원했어요. 지금까지 ' + prog.total + '번 · 스티커 ' + (prog.stickers.length + prog.tray.length) + '장' + (customItems.length ? ' · 내가 만든 아이템 ' + customItems.length + '개' : '') + '.');
     return true;
   }
   function resetAll() {
     if (!window.confirm('이 기기에 저장된 기록을 모두 지울까요? 되돌릴 수 없어요.')) return;
     prog.total = 0; prog.glassesOn = false; prog.hatOn = false; prog.neckOn = false;
     prog.stickers = []; prog.tray = []; charIdx = 0; routineIdx = 0;
+    customItems = []; customOn = {}; customSig = null; draftItem = null; closeCraft();
     save(); saveProg(); applyAcc(); applyChar(CHARS[charIdx]);
-    buildPickers(); renderStickers(); renderTray(); renderProgress(); syncBoardHeight();
+    buildPickers(); renderStickers(); renderTray(); renderBag(); renderProgress(); syncBoardHeight();
     $('bakOut').value = bakText();
     setMsg('처음 상태로 지웠어요. 0번 · 스티커 0장이에요.');
   }
@@ -1498,6 +1589,566 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       } catch (e) { b.hidden = true; }
     });
   })();
+
+/* @@CUSTOM_START */
+  // ---------- 아이가 직접 만드는 아이템 (키워드 조합) ----------
+  // 9번 채우면 열려요. 세 가지 기본 아이템(하트 안경·잠자리 모자·별 목걸이)이 모두 열리는 날과 같아요.
+  // 적은 말에서 '색깔' '모양' '무엇에 다는지'를 읽어 그 자리에서 그림을 그려 요정에게 붙여 줘요.
+  var CUSTOM_AT = 9, CUSTOM_MAX = 24;
+  var RBW = ['#ff9ecb', '#ffd166', '#8fe3a5', '#8fd3ff', '#c3a9ff'];
+  var COLORS = [
+    { w: ['무지개', '레인보우', 'rainbow', '무지개빛'], n: '무지개', hex: '#ff9ecb', dk: '#8b6bb8', lt: '#fff0f8', rb: 1 },
+    { w: ['분홍', '핑크', 'pink', '로즈', 'rose', '연분홍'], n: '분홍', hex: '#ff9ecb', dk: '#d96a9d', lt: '#ffe3f1' },
+    { w: ['빨강', '빨간', '레드', 'red', '다홍'], n: '빨강', hex: '#ff7070', dk: '#d44b4b', lt: '#ffd9d9' },
+    { w: ['주황', '오렌지', 'orange', '살구'], n: '주황', hex: '#ffab5e', dk: '#d9803a', lt: '#ffe3c9' },
+    { w: ['노랑', '노란', '옐로', 'yellow', '옐로우'], n: '노랑', hex: '#ffe066', dk: '#d3a520', lt: '#fff6c9' },
+    { w: ['연두', '초록', '그린', 'green', '라임'], n: '초록', hex: '#8fe3a5', dk: '#4fa86a', lt: '#ddf7e4' },
+    { w: ['하늘', '스카이', 'sky', '하늘빛'], n: '하늘색', hex: '#9fd8ff', dk: '#4f9ed4', lt: '#e2f4ff' },
+    { w: ['파랑', '파란', '블루', 'blue'], n: '파랑', hex: '#7ba4ff', dk: '#4a70cf', lt: '#dde8ff' },
+    { w: ['남색', '네이비', 'navy', '감청'], n: '남색', hex: '#6577cc', dk: '#3f4d9e', lt: '#d3d9f7' },
+    { w: ['보라', '퍼플', 'purple', '바이올렛', 'violet'], n: '보라', hex: '#bfa0ff', dk: '#7f5fd6', lt: '#ece0ff' },
+    { w: ['자주', '마젠타', 'magenta', '진보라'], n: '자주', hex: '#cf7ce0', dk: '#9a4aa8', lt: '#f6defb' },
+    { w: ['은색', '은빛', '실버', 'silver'], n: '은색', hex: '#dfe3f2', dk: '#8f96b5', lt: '#f8faff' },
+    { w: ['금색', '금빛', '골드', 'gold'], n: '금색', hex: '#ffd98a', dk: '#c99a3e', lt: '#fff2cc' },
+    { w: ['흰색', '하양', '하얀', '화이트', 'white', '흰'], n: '흰색', hex: '#ffffff', dk: '#b9bdd6', lt: '#f4f6ff' },
+    { w: ['검정', '검은', '까만', '블랙', 'black'], n: '검정', hex: '#5a5a75', dk: '#2c2c44', lt: '#a5a5c0' },
+    { w: ['갈색', '브라운', 'brown', '밤색'], n: '갈색', hex: '#b98a5e', dk: '#815c39', lt: '#e8d3bd' }
+  ];
+  var DEFAULT_COLOR = { n: '', hex: '#ffd98a', dk: '#c99a3e', lt: '#fff2cc' };
+  var MOTIFS = [
+    { w: ['무지개', '레인보우', 'rainbow'], k: 'rainbow', n: '무지개' },
+    { w: ['하트', 'heart', '심장'], k: 'heart', n: '하트' },
+    { w: ['별', '스타', 'star', '별빛'], k: 'star', n: '별' },
+    { w: ['꽃', '플라워', 'flower', '장미', '벚꽃', '꽃잎'], k: 'flower', n: '꽃' },
+    { w: ['나비', 'butterfly', '나비잎'], k: 'butterfly', n: '나비' },
+    { w: ['초승달', '달빛', '달', 'moon'], k: 'moon', n: '달' },
+    { w: ['구름', 'cloud', '구름빛'], k: 'cloud', n: '구름' },
+    { w: ['반짝', '스파클', 'sparkle', '별가루', 'glitter'], k: 'sparkle', n: '반짝' },
+    { w: ['눈꽃', '눈송이', 'snow', 'snowflake'], k: 'snow', n: '눈꽃' },
+    { w: ['나뭇잎', '잎', '리프', 'leaf'], k: 'leaf', n: '잎' },
+    { w: ['보석', '다이아', '진주', 'gem', 'diamond'], k: 'gem', n: '보석' },
+    { w: ['음표', '노래', 'music', 'note'], k: 'note', n: '음표' },
+    { w: ['햇살', '태양', '해님', 'sun'], k: 'sun', n: '햇살' },
+    { w: ['물방울', '방울', 'drop'], k: 'drop', n: '물방울' }
+  ];
+  // slot: head(머리) face(얼굴) neck(목) back(등·날개) hand(손)
+  var TYPES = [
+    { k: 'crown', slot: 'head', n: '왕관', w: ['왕관', 'crown'], dm: 'star' },
+    { k: 'tiara', slot: 'head', n: '티아라', w: ['티아라', 'tiara'], dm: 'gem' },
+    { k: 'wreath', slot: 'head', n: '화관', w: ['화관', '꽃관', '머리띠', 'headband', 'flower crown'], dm: 'flower' },
+    { k: 'hairpin', slot: 'head', n: '머리핀', w: ['머리핀', 'hairpin', 'hair clip', '집게핀', '클립'], dm: 'heart' },
+    { k: 'hat', slot: 'head', n: '모자', w: ['모자', 'hat', 'cap', '고깔', '베레모', 'beanie'], dm: 'star' },
+    { k: 'earring', slot: 'head', n: '귀걸이', w: ['귀걸이', 'earring', '이어링'], dm: 'star' },
+    { k: 'glasses', slot: 'face', n: '선글라스', w: ['선글라스', '썬글라스', 'sunglasses', 'shades', '고글', 'goggles'], dm: 'heart' },
+    { k: 'specs', slot: 'face', n: '안경', w: ['안경', 'glasses', 'spectacles', '돋보기'], dm: '' },
+    { k: 'mask', slot: 'face', n: '가면', w: ['가면', 'mask', '마스크'], dm: 'star' },
+    { k: 'ribbon', slot: 'neck', n: '리본', w: ['리본', '나비넥타이', 'bowtie', 'bow tie', '넥타이'], dm: '' },
+    { k: 'necklace', slot: 'neck', n: '목걸이', w: ['목걸이', 'necklace', '펜던트', 'pendant'], dm: 'star' },
+    { k: 'scarf', slot: 'neck', n: '목도리', w: ['목도리', '스카프', 'scarf', 'muffler'], dm: '' },
+    { k: 'wings', slot: 'back', n: '날개', w: ['날개', '윙', 'wings', 'wing'], dm: 'butterfly' },
+    { k: 'cape', slot: 'back', n: '망토', w: ['망토', '케이프', 'cape', 'cloak', '클로크', '판초'], dm: 'cloud' },
+    { k: 'wand', slot: 'hand', n: '마법봉', w: ['마법봉', '요술봉', '지팡이', 'wand', 'staff'], dm: 'star' },
+    { k: 'ring', slot: 'hand', n: '반지', w: ['반지', 'ring'], dm: 'gem' },
+    { k: 'bracelet', slot: 'hand', n: '팔찌', w: ['팔찌', 'bracelet', '뱅글'], dm: 'gem' }
+  ];
+  var INFER = { butterfly: 'wings', flower: 'wreath', leaf: 'wreath', cloud: 'cape', moon: 'wand', sparkle: 'wand', sun: 'wand', heart: 'necklace', gem: 'necklace', rainbow: 'wings', star: 'tiara', snow: 'hairpin', note: 'necklace', drop: 'hairpin' };
+
+  function fmt(v) { return Math.round(v * 10) / 10; }
+  function typeByKey(k) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].k === k) return TYPES[i]; return TYPES[0]; }
+  function motifName(k) { for (var i = 0; i < MOTIFS.length; i++) if (MOTIFS[i].k === k) return MOTIFS[i].n; return ''; }
+
+  // 마지막에 나온 낱말이 이겨요: 칩을 눌러 말을 덧붙이면 방금 고른 것이 쓰여요.
+  function findWord(list, text, last) {
+    var best = null;
+    list.forEach(function (e) {
+      e.w.forEach(function (w) {
+        var from = 0, p;
+        while ((p = text.indexOf(w, from)) >= 0) {
+          if (!best || (last ? p + w.length > best.p + best.w.length : p < best.p) || (p + w.length === best.p + best.w.length && w.length > best.w.length)) best = { e: e, p: p, w: w };
+          from = p + 1;
+        }
+      });
+    });
+    return best;
+  }
+
+  function parseItem(txt) {
+    var raw = String(txt || '').replace(/\s+/g, ' ').trim();
+    if (!raw) return null;
+    var low = raw.toLowerCase();
+    var cHit = findWord(COLORS, low, true);
+    var tHit = findWord(TYPES, low, true);
+    var mHits = [];
+    MOTIFS.forEach(function (m) {
+      var h = findWord([m], low, false);
+      if (h) mHits.push(h);
+    });
+    mHits.sort(function (a, b) { return a.p - b.p; });
+    if (!cHit && !tHit && !mHits.length) return null;
+    var type = tHit ? tHit.e : typeByKey(INFER[mHits.length ? mHits[0].e.k : ''] || 'tiara');
+    var col = cHit ? cHit.e : DEFAULT_COLOR;
+    var m1 = mHits[0] ? mHits[0].e.k : (type.dm || '');
+    var m2 = mHits[1] ? mHits[1].e.k : (mHits[0] ? (type.dm || '') : '');
+    if (m1 === m2) m2 = '';
+    var rb = !!(col.rb || m1 === 'rainbow' || m2 === 'rainbow');
+    return {
+      text: raw, type: type.k, slot: type.slot, tn: type.n,
+      color: col.hex, dark: col.dk, light: col.lt || col.hex, cn: col.n,
+      m1: m1, m2: m2, rb: rb
+    };
+  }
+
+  // ---- 작은 그림들 (별·하트·꽃 …) ----
+  function starPts(cx, cy, r, rr) {
+    var out = [], i, a, rad;
+    for (i = 0; i < 10; i++) {
+      a = -Math.PI / 2 + i * Math.PI / 5;
+      rad = i % 2 ? (rr === undefined ? r * 0.46 : rr) : r;
+      out.push(fmt(cx + Math.cos(a) * rad) + ',' + fmt(cy + Math.sin(a) * rad));
+    }
+    return out.join(' ');
+  }
+  function heartD(cx, cy, s) {
+    var a = s * 1.2, b = s;
+    return 'M' + fmt(cx) + ' ' + fmt(cy + b) +
+      'C' + fmt(cx - a * 1.3) + ' ' + fmt(cy - b * 0.1) + ' ' + fmt(cx - a * 0.55) + ' ' + fmt(cy - b * 1.4) + ' ' + fmt(cx) + ' ' + fmt(cy - b * 0.38) +
+      'C' + fmt(cx + a * 0.55) + ' ' + fmt(cy - b * 1.4) + ' ' + fmt(cx + a * 1.3) + ' ' + fmt(cy - b * 0.1) + ' ' + fmt(cx) + ' ' + fmt(cy + b) + 'Z';
+  }
+  function moonD(cx, cy, s) {
+    return 'M' + fmt(cx) + ' ' + fmt(cy - s) +
+      'A' + fmt(s) + ' ' + fmt(s) + ' 0 1 0 ' + fmt(cx) + ' ' + fmt(cy + s) +
+      'A' + fmt(s * 1.06) + ' ' + fmt(s * 1.06) + ' 0 0 0 ' + fmt(cx) + ' ' + fmt(cy - s) + 'Z';
+  }
+  function glyph(k, x, y, s, c, d) {
+    var st = ' stroke="' + d + '" stroke-width="0.7" stroke-linejoin="round"';
+    var o = '', i, a;
+    if (k === 'star') return '<polygon points="' + starPts(x, y, s, s * 0.46) + '" fill="' + c + '"' + st + '/>';
+    if (k === 'heart') return '<path d="' + heartD(x, y, s) + '" fill="' + c + '"' + st + '/>';
+    if (k === 'flower') {
+      for (i = 0; i < 5; i++) {
+        a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+        o += '<circle cx="' + fmt(x + Math.cos(a) * s * 0.6) + '" cy="' + fmt(y + Math.sin(a) * s * 0.6) + '" r="' + fmt(s * 0.52) + '" fill="' + c + '"' + st + '/>';
+      }
+      return o + '<circle cx="' + fmt(x) + '" cy="' + fmt(y) + '" r="' + fmt(s * 0.36) + '" fill="' + d + '"/>';
+    }
+    if (k === 'butterfly') {
+      return '<g fill="' + c + '"' + st + '>' +
+        '<ellipse cx="' + fmt(x - s * 0.58) + '" cy="' + fmt(y - s * 0.18) + '" rx="' + fmt(s * 0.62) + '" ry="' + fmt(s * 0.8) + '" transform="rotate(-32 ' + fmt(x - s * 0.58) + ' ' + fmt(y - s * 0.18) + ')"/>' +
+        '<ellipse cx="' + fmt(x + s * 0.58) + '" cy="' + fmt(y - s * 0.18) + '" rx="' + fmt(s * 0.62) + '" ry="' + fmt(s * 0.8) + '" transform="rotate(32 ' + fmt(x + s * 0.58) + ' ' + fmt(y - s * 0.18) + ')"/>' +
+        '</g><path d="M' + fmt(x) + ' ' + fmt(y - s * 0.8) + 'V' + fmt(y + s * 0.8) + '" stroke="' + d + '" stroke-width="1" stroke-linecap="round"/>';
+    }
+    if (k === 'moon') return '<path d="' + moonD(x, y, s) + '" fill="' + c + '"' + st + '/>';
+    if (k === 'cloud') {
+      return '<g fill="' + c + '">' +
+        '<circle cx="' + fmt(x - s * 0.55) + '" cy="' + fmt(y + s * 0.16) + '" r="' + fmt(s * 0.5) + '"/>' +
+        '<circle cx="' + fmt(x + s * 0.02) + '" cy="' + fmt(y - s * 0.16) + '" r="' + fmt(s * 0.68) + '"/>' +
+        '<circle cx="' + fmt(x + s * 0.62) + '" cy="' + fmt(y + s * 0.2) + '" r="' + fmt(s * 0.46) + '"/>' +
+        '<rect x="' + fmt(x - s * 0.72) + '" y="' + fmt(y + s * 0.06) + '" width="' + fmt(s * 1.5) + '" height="' + fmt(s * 0.58) + '" rx="' + fmt(s * 0.29) + '"/></g>';
+    }
+    if (k === 'sparkle') {
+      return '<path d="M' + fmt(x) + ' ' + fmt(y - s) + 'Q' + fmt(x + s * 0.18) + ' ' + fmt(y - s * 0.18) + ' ' + fmt(x + s) + ' ' + fmt(y) +
+        'Q' + fmt(x + s * 0.18) + ' ' + fmt(y + s * 0.18) + ' ' + fmt(x) + ' ' + fmt(y + s) +
+        'Q' + fmt(x - s * 0.18) + ' ' + fmt(y + s * 0.18) + ' ' + fmt(x - s) + ' ' + fmt(y) +
+        'Q' + fmt(x - s * 0.18) + ' ' + fmt(y - s * 0.18) + ' ' + fmt(x) + ' ' + fmt(y - s) + 'Z" fill="' + c + '"' + st + '/>';
+    }
+    if (k === 'snow') {
+      for (i = 0; i < 3; i++) {
+        a = i * Math.PI / 3;
+        o += '<path d="M' + fmt(x - Math.cos(a) * s) + ' ' + fmt(y - Math.sin(a) * s) + 'L' + fmt(x + Math.cos(a) * s) + ' ' + fmt(y + Math.sin(a) * s) + '" stroke="' + c + '" stroke-width="' + fmt(s * 0.28) + '" stroke-linecap="round"/>';
+      }
+      return o;
+    }
+    if (k === 'leaf') {
+      return '<path d="M' + fmt(x) + ' ' + fmt(y + s) + 'C' + fmt(x - s * 1.1) + ' ' + fmt(y + s * 0.2) + ' ' + fmt(x - s * 0.4) + ' ' + fmt(y - s * 0.9) + ' ' + fmt(x) + ' ' + fmt(y - s) +
+        'C' + fmt(x + s * 0.75) + ' ' + fmt(y - s * 0.5) + ' ' + fmt(x + s * 0.6) + ' ' + fmt(y + s * 0.6) + ' ' + fmt(x) + ' ' + fmt(y + s) + 'Z" fill="' + c + '"' + st + '/>';
+    }
+    if (k === 'gem') return '<polygon points="' + fmt(x) + ',' + fmt(y - s) + ' ' + fmt(x + s * 0.85) + ',' + fmt(y - s * 0.1) + ' ' + fmt(x) + ',' + fmt(y + s) + ' ' + fmt(x - s * 0.85) + ',' + fmt(y - s * 0.1) + '" fill="' + c + '"' + st + '/>';
+    if (k === 'note') {
+      return '<ellipse cx="' + fmt(x - s * 0.3) + '" cy="' + fmt(y + s * 0.55) + '" rx="' + fmt(s * 0.55) + '" ry="' + fmt(s * 0.42) + '" fill="' + c + '"' + st + '/>' +
+        '<path d="M' + fmt(x + s * 0.2) + ' ' + fmt(y + s * 0.5) + 'V' + fmt(y - s * 0.9) + '" stroke="' + c + '" stroke-width="' + fmt(s * 0.3) + '" stroke-linecap="round"/>';
+    }
+    if (k === 'sun') {
+      o = '<circle cx="' + fmt(x) + '" cy="' + fmt(y) + '" r="' + fmt(s * 0.55) + '" fill="' + c + '"' + st + '/>';
+      for (i = 0; i < 8; i++) {
+        a = i * Math.PI / 4;
+        o += '<path d="M' + fmt(x + Math.cos(a) * s * 0.75) + ' ' + fmt(y + Math.sin(a) * s * 0.75) + 'L' + fmt(x + Math.cos(a) * s) + ' ' + fmt(y + Math.sin(a) * s) + '" stroke="' + c + '" stroke-width="' + fmt(s * 0.2) + '" stroke-linecap="round"/>';
+      }
+      return o;
+    }
+    if (k === 'drop') {
+      return '<path d="M' + fmt(x) + ' ' + fmt(y - s) + 'C' + fmt(x + s * 0.9) + ' ' + fmt(y + s * 0.15) + ' ' + fmt(x + s * 0.5) + ' ' + fmt(y + s) + ' ' + fmt(x) + ' ' + fmt(y + s) +
+        'C' + fmt(x - s * 0.5) + ' ' + fmt(y + s) + ' ' + fmt(x - s * 0.9) + ' ' + fmt(y + s * 0.15) + ' ' + fmt(x) + ' ' + fmt(y - s) + 'Z" fill="' + c + '"' + st + '/>';
+    }
+    if (k === 'rainbow') {
+      for (i = 0; i < 3; i++) {
+        o += '<path d="M' + fmt(x - s + i * s * 0.3) + ' ' + fmt(y + s * 0.55) + 'A' + fmt(s - i * s * 0.3) + ' ' + fmt(s - i * s * 0.3) + ' 0 0 1 ' +
+          fmt(x + s - i * s * 0.3) + ' ' + fmt(y + s * 0.55) + '" fill="none" stroke="' + RBW[i * 2] + '" stroke-width="' + fmt(s * 0.34) + '" stroke-linecap="round"/>';
+      }
+      return o;
+    }
+    return '<circle cx="' + fmt(x) + '" cy="' + fmt(y) + '" r="' + fmt(s * 0.8) + '" fill="' + c + '"' + st + '/>';
+  }
+
+  // ---- 부위별 아이템 그림 (부위 좌표계) ----
+  // head·face: 머리 그룹 안 (0,0 = 얼굴 한가운데, +y 아래)
+  // neck·back: 어깨 한가운데(sc) 기준, 몸통을 따라 회전 (+y = 엉덩이 쪽)
+  // hand: 손(h1) 기준, 팔뚝 방향이 +x
+  function crownSvg(c, d, l, m, rb) {
+    var s = '';
+    s += '<path d="M-14 -16.5 L-14 -26 L-7 -20 L0 -32 L7 -20 L14 -26 L14 -16.5 Z" fill="' + (rb ? 'url(#rbw)' : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>';
+    s += '<rect x="-14.6" y="-21" width="29.2" height="5.6" rx="2.8" fill="' + l + '" stroke="' + d + '" stroke-width="1"/>';
+    s += glyph(m || 'star', 0, -18.2, 3.4, rb ? '#ff8fc0' : c, d);
+    s += '<circle cx="-9.6" cy="-18.2" r="1.5" fill="' + d + '"/><circle cx="9.6" cy="-18.2" r="1.5" fill="' + d + '"/>';
+    s += glyph('sparkle', -18, -27, 2.4, l, d) + glyph('sparkle', 18, -29, 2, l, d);
+    return s;
+  }
+  function tiaraSvg(c, d, l, m, rb) {
+    var cc = rb ? RBW[4] : c;
+    return '<path d="M-12 -13.5 Q0 -18.5 12 -13.5" fill="none" stroke="' + cc + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M-11 -15 L-9.5 -21 L-5.5 -15.5 M0 -16.5 L0 -25 M11 -15 L9.5 -21 L5.5 -15.5" fill="none" stroke="' + d + '" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+      glyph(m || 'gem', 0, -12.5, 3.2, rb ? RBW[0] : c, d) +
+      glyph('sparkle', -16, -24, 2.2, l, d) + glyph('sparkle', 15, -26, 1.8, l, d);
+  }
+  function wreathSvg(c, d, l, m, rb) {
+    var s = '', i, a, x, y, cols = [c, rb ? RBW[2] : '#ffffff'], mx, my, ax, ay;
+    for (i = 0; i < 8; i++) {                       // leaves peeking out between the flowers
+      a = (-168 + (i + 0.5) * 19) * D2R;
+      mx = 24.4 * Math.cos(a); my = -2 + 24.4 * Math.sin(a);
+      s += '<ellipse cx="' + fmt(mx) + '" cy="' + fmt(my) + '" rx="3.4" ry="1.7" fill="#79c98b" transform="rotate(' + fmt(-168 + (i + 0.5) * 19 + 90) + ' ' + fmt(mx) + ' ' + fmt(my) + ')"/>';
+    }
+    for (i = 0; i < 9; i++) {
+      a = (-168 + i * 19) * D2R;
+      x = 22.2 * Math.cos(a); y = -2 + 22.2 * Math.sin(a);
+      s += glyph(m && m !== 'flower' && m !== 'rainbow' ? m : 'flower', x, y, 4.3, cols[i % 2], d);
+    }
+    return s;
+  }
+  function hairpinSvg(c, d, l, m, rb) {
+    return '<g transform="translate(11.5 -12) rotate(-24)">' +
+      '<rect x="-7" y="-1.7" width="14" height="3.4" rx="1.7" fill="' + l + '" stroke="' + d + '" stroke-width=".9"/>' +
+      glyph(m || 'heart', 6.4, 0, 3.4, rb ? RBW[0] : c, d) + '</g>' +
+      glyph('sparkle', -4, -21, 2.6, c, d) + glyph('sparkle', 17, -20, 1.9, l, d);
+  }
+  function hatSvg(c, d, l, m, rb) {
+    return '<path d="M0 -45 L-15 -13 Q0 -8 15 -13 Z" fill="' + (rb ? 'url(#rbw)' : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<ellipse cx="0" cy="-12.5" rx="17" ry="3.6" fill="' + l + '" stroke="' + d + '" stroke-width="1"/>' +
+      glyph(m || 'star', 0, -24, 3.4, rb ? '#fff' : l, d) +
+      '<circle cx="0" cy="-45.5" r="3.2" fill="' + l + '" stroke="' + d + '" stroke-width=".9"/>';
+  }
+  function earringSvg(c, d, l, m, rb) {
+    var s = '', x;
+    [-18.5, 18.5].forEach(function (side) {
+      x = side;
+      s += '<circle cx="' + x + '" cy="2.5" r="1.7" fill="' + d + '"/>' +
+        '<path d="M' + x + ' 4.2V7" stroke="' + d + '" stroke-width="1"/>' +
+        glyph(m || 'star', x, 10.5, 3, rb ? RBW[0] : c, d);
+    });
+    return s;
+  }
+  function glassesSvg(c, d, m, tint) {
+    function lens(x) {
+      if (m === 'heart') return '<path d="' + heartD(x, 4.4, 5.4) + '" fill="' + c + '" fill-opacity="' + tint + '" stroke="' + d + '" stroke-width="1.5" stroke-linejoin="round"/>';
+      if (m === 'star') return '<polygon points="' + starPts(x, 4.4, 6.2, 2.7) + '" fill="' + c + '" fill-opacity="' + tint + '" stroke="' + d + '" stroke-width="1.4" stroke-linejoin="round"/>';
+      if (m === 'flower') return glyph('flower', x, 4.4, 5.4, c, d).replace(/fill-opacity="[^"]*"/g, '');
+      return '<circle cx="' + x + '" cy="4.4" r="5.8" fill="' + c + '" fill-opacity="' + tint + '" stroke="' + d + '" stroke-width="1.5"/>';
+    }
+    return lens(-9) + lens(9) +
+      '<path d="M-3.4 3.8q3.4 -2.2 6.8 0" fill="none" stroke="' + d + '" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M-14.7 3.4L-19.6 1.6M14.7 3.4L19.6 1.6" fill="none" stroke="' + d + '" stroke-width="1.5" stroke-linecap="round"/>';
+  }
+  function maskSvg(c, d, l, m, rb) {
+    return '<path d="M-16.5 1Q0 -4.5 16.5 1Q16.5 7.5 0 9Q-16.5 7.5 -16.5 1Z" fill="' + (rb ? 'url(#rbw)' : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<ellipse cx="-7.6" cy="3.6" rx="4.2" ry="2.5" fill="#221d40" fill-opacity=".72"/>' +
+      '<ellipse cx="7.6" cy="3.6" rx="4.2" ry="2.5" fill="#221d40" fill-opacity=".72"/>' +
+      glyph(m || 'star', 0, -1.4, 2.6, l, d);
+  }
+  function ribbonSvg(c, d, l, m, rb) {
+    var fill = rb ? 'url(#rbw)' : c;
+    return '<path d="M-1.6 4.4C-8 10 -18 8.6 -17 2.4C-16 -3.8 -6 -2 -1.6 1.8Z" fill="' + fill + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>' +
+      '<path d="M1.6 4.4C8 10 18 8.6 17 2.4C16 -3.8 6 -2 1.6 1.8Z" fill="' + fill + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>' +
+      '<path d="M-2 6.6C-4.6 11.4 -7.6 14.6 -10.6 16.6L-6.4 18.4C-3.4 15.4 -1 10.6 0 7.4Z" fill="' + l + '" stroke="' + d + '" stroke-width=".9" stroke-linejoin="round"/>' +
+      '<path d="M2 6.6C4.6 11.4 7.6 14.6 10.6 16.6L6.4 18.4C3.4 15.4 1 10.6 0 7.4Z" fill="' + l + '" stroke="' + d + '" stroke-width=".9" stroke-linejoin="round"/>' +
+      '<ellipse cx="0" cy="4" rx="4.3" ry="3.9" fill="' + (rb ? RBW[1] : c) + '" stroke="' + d + '" stroke-width="1.1"/>' +
+      glyph(m || 'gem', 0, 4, 2.4, rb ? RBW[0] : l, d);
+  }
+  function necklaceSvg(c, d, l, m, rb) {
+    return '<path d="M-12.6 1Q0 10.4 12.6 1" fill="none" stroke="' + (rb ? RBW[2] : c) + '" stroke-width="1.9" stroke-linecap="round"/>' +
+      '<circle cx="-8" cy="5.4" r="1.3" fill="' + d + '"/><circle cx="0" cy="8" r="1.4" fill="' + d + '"/><circle cx="8" cy="5.4" r="1.3" fill="' + d + '"/>' +
+      glyph(m || 'star', 0, 13.4, 4, rb ? RBW[0] : c, d) +
+      glyph('sparkle', -17, 8, 2.2, l, d) + glyph('sparkle', 17, 9, 1.8, l, d);
+  }
+  function scarfSvg(c, d, l, m, rb) {
+    return '<path d="M-14.5 -1Q0 6.4 14.5 -1L14.5 6.6Q0 14 -14.5 6.6Z" fill="' + (rb ? 'url(#rbw)' : c) + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>' +
+      '<path d="M2.6 8.4L8.6 24.6L3 22.8L-0.6 10.4Z" fill="' + l + '" stroke="' + d + '" stroke-width=".9" stroke-linejoin="round"/>' +
+      glyph(m || 'snow', 4, 16, 2.6, c, d);
+  }
+  function wingsSvg(c, d, l, m, rb) {
+    var fill = rb ? 'url(#rbw)' : c, s = '';
+    [-1, 1].forEach(function (sg) {
+      s += '<g transform="scale(' + sg + ' 1)">' +
+        '<path d="M-3 -2C-14 -4 -33 -12 -40 -26C-46 -38 -34 -47 -22 -42C-11 -37 -4 -22 -3 -2Z" fill="' + fill + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>' +
+        '<path d="M-3 0C-11 3 -25 8 -28 16C-31 24 -20 27 -14 19C-9 12 -5 6 -3 0Z" fill="' + (rb ? 'url(#rbw)' : l) + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
+        '<path d="M-6 -6C-16 -14 -26 -22 -33 -32M-5 -3C-13 -6 -21 -8 -27 -8" fill="none" stroke="' + d + '" stroke-width=".9" opacity=".4"/>' +
+        '</g>';
+    });
+    if (m && m !== 'butterfly' && m !== 'rainbow') s += glyph(m, 0, -8, 4, l, d);
+    if (m === 'rainbow') s += glyph('rainbow', 0, -10, 5, l, d);
+    return s;
+  }
+  function capeSvg(c, d, l, m, rb) {
+    var s = '<path d="M-19 -2C-28 12 -40 38 -42 64Q0 73 42 64C40 38 28 12 19 -2Q0 7 -19 -2Z" fill="' + (rb ? 'url(#rbw)' : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M-19 -2Q0 7 19 -2L17 5.6Q0 14 -17 5.6Z" fill="' + l + '" stroke="' + d + '" stroke-width="1"/>' +
+      '<path d="M-30 30Q0 38 30 30M-36 47Q0 55 36 47" fill="none" stroke="' + d + '" stroke-width=".9" opacity=".3"/>';
+    if (m && m !== 'rainbow') {
+      s += glyph(m, 0, 22, 4.6, l, d) + glyph(m, -24, 44, 3, l, d) + glyph(m, 24, 44, 3, l, d);
+    }
+    return s;
+  }
+  function wandSvg(c, d, l, m, rb) {
+    return '<rect x="-3" y="-2" width="28" height="4" rx="2" fill="' + l + '" stroke="' + d + '" stroke-width=".8"/>' +
+      '<circle cx="5" cy="0" r="2.1" fill="' + (rb ? RBW[2] : c) + '" stroke="' + d + '" stroke-width=".6"/>' +
+      glyph(m || 'star', 29, 0, 6.2, rb ? RBW[0] : c, d) +
+      glyph('sparkle', 19, -7, 2.3, l, d) + glyph('sparkle', 35, 5, 1.9, l, d);
+  }
+  function ringSvg(c, d, l, m, rb) {
+    return '<ellipse cx="1.4" cy="0" rx="2.6" ry="4.8" fill="none" stroke="' + (rb ? RBW[3] : c) + '" stroke-width="2.2"/>' +
+      glyph(m || 'gem', 1.4, -5.2, 3, rb ? RBW[0] : l, d);
+  }
+  function braceletSvg(c, d, l, m, rb) {
+    return '<ellipse cx="1" cy="0" rx="2.4" ry="5" fill="none" stroke="' + (rb ? RBW[3] : c) + '" stroke-width="2"/>' +
+      glyph(m || 'gem', 1, -5.6, 2.4, l, d) + glyph(m || 'gem', 1, 5.6, 2, l, d);
+  }
+
+  function buildSvg(it) {
+    var c = it.color, d = it.dark, l = it.light, m = it.m1, rb = it.rb;
+    switch (it.type) {
+      case 'crown': return crownSvg(c, d, l, m, rb);
+      case 'tiara': return tiaraSvg(c, d, l, m, rb);
+      case 'wreath': return wreathSvg(c, d, l, m, rb);
+      case 'hairpin': return hairpinSvg(c, d, l, m, rb);
+      case 'hat': return hatSvg(c, d, l, m, rb);
+      case 'earring': return earringSvg(c, d, l, m, rb);
+      case 'glasses': return glassesSvg(c, d, m, 0.45);
+      case 'specs': return glassesSvg(c, d, m, 0.2);
+      case 'mask': return maskSvg(c, d, l, m, rb);
+      case 'ribbon': return ribbonSvg(c, d, l, m, rb);
+      case 'necklace': return necklaceSvg(c, d, l, m, rb);
+      case 'scarf': return scarfSvg(c, d, l, m, rb);
+      case 'wings': return wingsSvg(c, d, l, m, rb);
+      case 'cape': return capeSvg(c, d, l, m, rb);
+      case 'wand': return wandSvg(c, d, l, m, rb);
+      case 'ring': return ringSvg(c, d, l, m, rb);
+      case 'bracelet': return braceletSvg(c, d, l, m, rb);
+    }
+    return '';
+  }
+
+  // ---- 만든 아이템: 보관, 입기, 그리기 ----
+  var customItems = [], customOn = {}, customSeq = 0, draftItem = null, customSig = null;
+  function newItemId() { customSeq++; return 'k' + customSeq + '-' + Math.floor(Math.random() * 1000); }
+  function makeItem(p) {
+    var it = { id: newItemId(), text: p.text, type: p.type, slot: p.slot, tn: p.tn, color: p.color, dark: p.dark, light: p.light, cn: p.cn, m1: p.m1, m2: p.m2, rb: p.rb };
+    it.svg = buildSvg(it);
+    return it;
+  }
+  function customList() {
+    var out = [];
+    customItems.forEach(function (it) { if (customOn[it.id]) out.push(it); });
+    if (draftItem) out.push(draftItem);
+    return out;
+  }
+  function drawCustom(g, v) {
+    var items = customList();
+    var sig = items.map(function (o) { return o.id + '~' + o.text; }).join(',');
+    if (sig !== customSig) {
+      customSig = sig;
+      var back = '', neck = '', hand = '', head = '';
+      items.forEach(function (o) {
+        if (o.slot === 'back') back += o.svg;
+        else if (o.slot === 'neck') neck += o.svg;
+        else if (o.slot === 'hand') hand += o.svg;
+        else head += o.svg;
+      });
+      el.cBack.innerHTML = back; el.cNeck.innerHTML = neck; el.cHand.innerHTML = hand; el.cHead.innerHTML = head;
+    }
+    var tr = 'translate(' + f1(g.sc[0]) + ' ' + f1(g.sc[1]) + ') rotate(' + (180 - g.ta).toFixed(1) + ') scale(' + g.k.toFixed(3) + ')';
+    el.cBack.setAttribute('transform', tr);
+    el.cNeck.setAttribute('transform', tr);
+    el.cHand.setAttribute('transform', 'translate(' + f1(g.h1[0]) + ' ' + f1(g.h1[1]) + ') rotate(' + (90 - v[6]).toFixed(1) + ') scale(' + g.k.toFixed(3) + ')');
+  }
+
+  // 아직 열리지 않았어요 / 이제 만들 수 있어요
+  function canCraft() { return PREVIEW_ALL || prog.total >= CUSTOM_AT; }
+  function shortName(t) { return t.length > 12 ? t.slice(0, 12) + '…' : t; }
+  function craftMsg(t, bad) { var m = $('craftMsg'); m.textContent = t; m.style.color = bad ? '#ff9a9a' : ''; }
+
+  function itemBox(it) {
+    if (it.box) return it.box;
+    var box = '-22 -22 44 44';
+    try {
+      if (!measureSvg) {
+        measureSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        measureSvg.setAttribute('viewBox', '-200 -200 400 400');
+        measureSvg.setAttribute('aria-hidden', 'true');
+        measureSvg.style.cssText = 'position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:hidden;pointer-events:none';
+        document.body.appendChild(measureSvg);
+      }
+      measureSvg.innerHTML = '<g>' + it.svg + '</g>';
+      var b = measureSvg.firstElementChild.getBBox();
+      if (b.width > 0 && b.height > 0) {
+        var pad = Math.max(b.width, b.height) * 0.1 + 1;
+        box = fmt(b.x - pad) + ' ' + fmt(b.y - pad) + ' ' + fmt(b.width + pad * 2) + ' ' + fmt(b.height + pad * 2);
+      }
+    } catch (e) {}
+    it.box = box;
+    return box;
+  }
+
+  function renderBag() {
+    var box = $('bagPanel');
+    if (!box) return;
+    Array.prototype.slice.call(box.querySelectorAll('.cchip')).forEach(function (n) { box.removeChild(n); });
+    customItems.forEach(function (it) {
+      var wrap = document.createElement('span'); wrap.className = 'cchip';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pill';
+      var on = !!customOn[it.id];
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', it.text + (on ? ' 벗기' : ' 입기'));
+      b.textContent = shortName(it.text) + (on ? ' ✓' : '');
+      b.addEventListener('click', function () {
+        customOn[it.id] = !customOn[it.id];
+        saveProg(); renderBag();
+      });
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'cdel';
+      x.textContent = '×'; x.setAttribute('aria-label', it.text + ' 지우기');
+      x.addEventListener('click', function () {
+        if (!window.confirm('"' + it.text + '" 아이템을 지울까요?')) return;
+        customItems = customItems.filter(function (o) { return o.id !== it.id; });
+        delete customOn[it.id];
+        saveProg(); renderBag();
+      });
+      wrap.appendChild(b); wrap.appendChild(x);
+      box.appendChild(wrap);
+    });
+    var cb = $('craftBtn'), lock = $('craftLock');
+    var open = canCraft();
+    if (cb) {
+      cb.disabled = !open;
+      cb.setAttribute('aria-disabled', String(!open));
+      cb.textContent = '+ 아이템 만들기';
+      cb.title = open ? '나만의 아이템을 만들어요' : (CUSTOM_AT - prog.total) + '번 더 하면 직접 만들 수 있어요';
+    }
+    if (lock) {
+      lock.hidden = open;
+      lock.textContent = (CUSTOM_AT - prog.total) + '번 더 하면 나만의 아이템을 만들 수 있어요.';
+    }
+  }
+
+  function renderCraft() {
+    var p = canCraft() ? parseItem($('craftIn').value) : null;
+    draftItem = p ? makeItem(p) : null;
+    customSig = null;
+    var prev = $('craftPrev');
+    if (!p) {
+      prev.innerHTML = '<span class="ph">✨</span>';
+      $('craftName').textContent = '무엇을 만들까요?';
+      $('craftParts').textContent = '색깔, 모양, 아이템 이름을 넣어 봐요.';
+      craftMsg($('craftIn').value.trim() ? '색이나 모양 낱말을 넣어 봐요. 예: 분홍 별 왕관' : '', false);
+    } else {
+      prev.innerHTML = '<svg viewBox="' + itemBox(draftItem) + '" aria-hidden="true">' + draftItem.svg + '</svg>';
+      $('craftName').textContent = draftItem.text;
+      $('craftParts').textContent = [draftItem.cn, motifName(draftItem.m1) === draftItem.cn ? '' : motifName(draftItem.m1), draftItem.tn].filter(Boolean).join(' · ');
+      craftMsg('', false);
+    }
+    $('craftMake').disabled = !p;
+  }
+
+  function openCraft() {
+    if (!canCraft()) return;
+    $('craftWrap').hidden = false;
+    $('craftIn').value = '';
+    draftItem = null;
+    renderCraft();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function closeCraft() {
+    $('craftWrap').hidden = true;
+    draftItem = null;
+    customSig = null;
+    craftMsg('', false);
+  }
+  function addCraftWord(word) {
+    var inp = $('craftIn');
+    var t = inp.value.replace(/\s+/g, ' ').trim();
+    inp.value = (t ? t + ' ' : '') + word;
+    renderCraft();
+  }
+  function buildCraftHints() {
+    var cb = $('craftColors');
+    COLORS.forEach(function (c) {
+      if (!c.n) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'hint sw';
+      b.innerHTML = '<i style="background:' + (c.rb ? 'linear-gradient(90deg,#ff9ecb,#ffd166,#8fe3a5,#8fd3ff,#c3a9ff)' : c.hex) + '"></i>' + c.n;
+      b.addEventListener('click', function () { addCraftWord(c.n); });
+      cb.appendChild(b);
+    });
+    var mb = $('craftMotifs');
+    MOTIFS.forEach(function (m) {
+      if (m.k === 'rainbow') return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'hint';
+      b.textContent = m.n;
+      b.addEventListener('click', function () { addCraftWord(m.n); });
+      mb.appendChild(b);
+    });
+    var tb = $('craftTypes');
+    ['왕관', '화관', '선글라스', '리본', '날개', '망토', '마법봉', '목걸이', '머리핀', '모자'].forEach(function (w) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'hint';
+      b.textContent = w;
+      b.addEventListener('click', function () { addCraftWord(w); });
+      tb.appendChild(b);
+    });
+    var eb = $('craftEx');
+    ['분홍 별 왕관', '무지개 나비 날개', '파란 하트 선글라스', '노란 꽃 화관', '보라 달 마법봉', '하늘색 리본', '은색 구름 망토'].forEach(function (w) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'hint ex';
+      b.textContent = w;
+      b.addEventListener('click', function () { $('craftIn').value = w; renderCraft(); });
+      eb.appendChild(b);
+    });
+    $('craftIn').addEventListener('input', renderCraft);
+    $('craftMake').addEventListener('click', function () {
+      var p = parseItem($('craftIn').value);
+      if (!p) return;
+      if (customItems.length >= CUSTOM_MAX) { craftMsg('아이템은 ' + CUSTOM_MAX + '개까지 만들 수 있어요.', true); return; }
+      var it = makeItem(p);
+      customItems.push(it);
+      customOn[it.id] = true;
+      saveProg(); renderBag(); customSig = null; closeCraft(); chime();
+    });
+    $('craftBtn').addEventListener('click', openCraft);
+    $('craftX').addEventListener('click', closeCraft);
+    $('craftCancel').addEventListener('click', closeCraft);
+    $('craftBack').addEventListener('click', closeCraft);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('craftWrap').hidden) closeCraft(); });
+  }
+
+  function customFromSaved(list) {
+    customItems = []; customOn = {}; customSeq = 0;
+    (list || []).slice(-CUSTOM_MAX).forEach(function (c) {
+      var txt = typeof c === 'string' ? c : (c && c.t);
+      if (typeof txt !== 'string' || !txt || txt.length > 60) return;
+      var p = parseItem(txt);
+      if (!p) return;
+      var it = makeItem(p);
+      customItems.push(it);
+      if (c && typeof c === 'object' && c.on) customOn[it.id] = true;
+    });
+    customSig = null;
+  }
+/* @@CUSTOM_END */
 
   // ---------- pickers ----------
   var EYES = '<g fill="none" stroke-linecap="round"><path d="M-9 4q3 3 6 0M3 4q3 3 6 0" stroke="#5a3d4f" stroke-width="1.8"/><path d="M-3 11q3 3 6 0" stroke="#5a3d4f" stroke-width="1.6"/></g><circle cx="-11" cy="9" r="3" fill="#f49db8" opacity=".6"/><circle cx="11" cy="9" r="3" fill="#f49db8" opacity=".6"/>';
@@ -1553,12 +2204,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     var g = nextGoal();
     $('nextHint').textContent = '여러 날에 나눠서 해도 돼요.';
     $('goalHint').textContent = g ? (g.at - t) + '번 더 하면 ' + g.name + ' 열려요.' : '모든 친구가 열렸어요!';
-    syncBoardHeight();
     [['glassBtn', 'glasses'], ['hatBtn', 'hat'], ['neckBtn', 'neck']].forEach(function (p) {
       var b = $(p[0]), k = p[1];
       if (!accOpen(k)) { b.textContent = ACC_NAME[k]; b.disabled = true; b.setAttribute('aria-pressed', 'false'); }
       else { b.disabled = false; b.textContent = ACC_NAME[k] + (prog[ACC_ON[k]] ? ' ✓' : ''); b.setAttribute('aria-pressed', String(!!prog[ACC_ON[k]])); }
     });
+    renderBag();
+    syncBoardHeight();
   }
   function refreshPickers() {
     chipBtns.forEach(function (b, i) { b.setAttribute('aria-checked', String(i === charIdx && isOpen(CHARS[i].id))); });
@@ -1639,6 +2291,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   }
   function startRoutine() {
     unlockAudio();
+    closeCraft();
     showMode('play');
     started = true; running = true; done = false;
     buildSegs();
@@ -1796,13 +2449,17 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   if (!isOpen(CHARS[charIdx].id)) charIdx = 0;
   applyAcc();
   applyChar(CHARS[charIdx]);
+  customFromSaved(prog.custom);
+  buildCraftHints();
+  renderBag();
   buildPickers();
   renderStickers(); renderTray();
   showMode('home');
   syncBoardHeight();
   render();
   requestAnimationFrame(frame);
-  window.__yoga = { setAcc: function (o) { Object.assign(prog, o); applyAcc(); applyChar(CHARS[charIdx]); }, setChar: function (i) { charIdx = i; applyChar(CHARS[i]); },  Z: Z, ROUTINES: ROUTINES, CHARS: CHARS, drawVec: drawVec, applyChar: applyChar, solve: solve, VIEWS: VIEWS, el: el, buildSched: buildSched, est: est, evalSched: evalSched, prog: prog, recordDone: recordDone, finish: finish, renderProgress: renderProgress, bak: bakState, bakText: bakText, restore: restoreText, resetAll: resetAll, randSticker: randSticker, sync: syncBoardHeight };
+  window.__yoga = { setAcc: function (o) { Object.assign(prog, o); applyAcc(); applyChar(CHARS[charIdx]); }, setChar: function (i) { charIdx = i; applyChar(CHARS[i]); },  Z: Z, ROUTINES: ROUTINES, CHARS: CHARS, drawVec: drawVec, applyChar: applyChar, solve: solve, VIEWS: VIEWS, el: el, buildSched: buildSched, est: est, evalSched: evalSched, prog: prog, recordDone: recordDone, finish: finish, renderProgress: renderProgress, bak: bakState, bakText: bakText, restore: restoreText, resetAll: resetAll, randSticker: randSticker, sync: syncBoardHeight,
+    craft: { parse: parseItem, make: makeItem, items: function () { return customItems; }, on: customOn, open: openCraft, close: closeCraft, type: function (k) { return typeByKey(k); }, svg: buildSvg } };
 })();
 </script>
 
