@@ -43,6 +43,14 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .pill { background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14px; min-height: 40px; flex: none; }
 .pill[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.gear { background: transparent; border-color: transparent; opacity: .55; font-size: 18px; padding: 6px 10px; }
+.gear:hover, .gear:focus-visible, .gear[aria-expanded="true"] { opacity: 1; background: var(--soft); border-color: var(--line); }
+#setPanel textarea { width: 100%; min-height: 76px; resize: vertical; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: rgba(8, 6, 26, 0.6); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+#setPanel .lbl { font-size: 13px; color: var(--muted); }
+#setPanel .setmsg { font-size: 13px; color: var(--gold); min-height: 1.3em; }
+#setPanel .setmsg.bad { color: #ff9a9a; }
+.tray .empty { margin: 0; padding: 6px 2px; font-size: 13px; color: var(--muted); }
+.parents { margin: 0; padding: 2px 4px 0; font-size: 14px; color: var(--muted); }
 .panel { background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .panel .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .note { margin: 0; font-size: 14px; color: var(--gold); background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
@@ -109,7 +117,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 /* one sticker list in a box exactly as tall as the item box it replaces (the height is synced in script),
    and the list scrolls inside that box: character stickers and received stickers sit together, no section labels */
 #sky2 #boardPanel:not(.off) { contain: none; height: var(--tray, 196px); min-height: 0; padding: 2px 2px 6px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }
-#sky2 #boardBtn { grid-area: 1 / 2; align-self: start; margin-top: 30px; }
+#sky2 #boardBtn { grid-area: 1 / 2; align-self: start; } /* the top offset is set in script so it lands on the chip line in every orientation */
 #boardBtn { flex: none; font-size: 20px; line-height: 1; padding: 6px 12px; }
 #boardBtn[aria-pressed="true"] { border-color: var(--gold); background: rgba(255, 217, 138, 0.18); }
 #nextHint { white-space: pre-line; }
@@ -175,7 +183,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 <main class="wrap">
   <header class="topbar">
     <h1>별빛 요정 요가<small>자기 전 따라 하는 스트레칭</small></h1>
-    <div class="row" style="display:flex;gap:8px"><button class="pill" id="fsBtn" type="button" hidden>전체 화면</button><button class="pill" id="soundBtn" type="button" aria-expanded="false">소리 설정</button></div>
+    <div class="row" style="display:flex;gap:8px;align-items:center"><button class="pill" id="fsBtn" type="button" hidden>전체 화면</button><button class="pill" id="soundBtn" type="button" aria-expanded="false">소리 설정</button><button class="pill gear" id="gearBtn" type="button" aria-expanded="false" aria-label="백업과 복원 설정" title="백업·복원">⚙️</button></div>
   </header>
 
   <section class="panel" id="soundPanel" hidden>
@@ -185,6 +193,21 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       <button class="pill" id="slowBtn" type="button" aria-pressed="true">천천히 말하기</button>
     </div>
     <p id="voiceStatus"></p>
+  </section>
+
+  <section class="panel sky" id="setPanel" hidden aria-label="백업과 복원">
+    <div class="skyrow"><b>백업과 복원</b></div>
+    <p>기록은 이 기기 브라우저에만 저장돼요. 아래 내용을 복사해 두면 다른 기기에서도 그대로 이어서 할 수 있어요.</p>
+    <label class="lbl" for="bakOut">지금 기록</label>
+    <textarea id="bakOut" rows="5" readonly spellcheck="false"></textarea>
+    <div class="row">
+      <button class="pill" id="copyBtn" type="button">복사하기</button>
+      <button class="pill" id="resetBtn" type="button">기록 지우기</button>
+    </div>
+    <label class="lbl" for="bakIn">복사한 기록 붙여넣기</label>
+    <textarea id="bakIn" rows="4" spellcheck="false" placeholder="여기에 붙여넣고 복원하기를 누르세요."></textarea>
+    <div class="row"><button class="pill" id="restoreBtn" type="button">복원하기</button></div>
+    <p id="setMsg" class="setmsg" role="status"></p>
   </section>
 
   <section class="stage">
@@ -268,7 +291,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       <h2>오늘의 루틴</h2>
       <div class="routines" id="routines" role="radiogroup" aria-label="오늘의 루틴"></div>
     </div>
-    <p class="note">처음 한두 번은 엄마·아빠가 옆에서 같이 해 주면 몸 쓰는 법을 더 빨리 익혀요. 아프거나 불편하면 언제든 멈춰요.</p>
+    <p class="parents">처음 한두 번은 엄마·아빠가 옆에서 같이 해 주면 몸 쓰는 법을 더 빨리 익혀요. 아프거나 불편하면 언제든 멈춰요.</p>
   </section>
 
   <section id="play" style="gap:16px" hidden>
@@ -1003,23 +1026,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       if (!o) return;
       prog.total = o.total != null ? (+o.total || 0) : (+o.stars || 0);
       prog.glassesOn = !!o.glassesOn; prog.hatOn = !!o.hatOn; prog.neckOn = !!o.neckOn;
-      prog.stickers = (o.stickers || []).slice(-80); prog.tray = (o.tray || []).slice(-80); prog.sample = !!o.sample;
-      prog.tidy = !!o.tidy;
+      prog.stickers = (o.stickers || []).slice(-80); prog.tray = (o.tray || []).slice(-80);
+      if (o.sound) prog.sound = o.sound;
     } catch (e) {}
   }
-  function saveProg() { try { localStorage.setItem('yoga-progress', JSON.stringify(prog)); } catch (e) {} }
-  // The one sticker she really earned is the bee. Older builds dropped a test badge (s0) into the list; it goes once,
-  // and the bee is put back if it is nowhere to be found, so the list starts with the nine characters and the bee only.
-  function tidyTray() {
-    if (prog.tidy) return;
-    var bee = 'f:bee';
-    prog.tray = (prog.tray || []).filter(function (t) { return t && t.k && t.k !== 's0'; });
-    prog.stickers = (prog.stickers || []).filter(function (s) { return s && s.k && s.k !== 's0'; });
-    var hasBee = prog.tray.some(function (t) { return t.k === bee; }) || prog.stickers.some(function (s) { return s.k === bee; });
-    if (!hasBee) prog.tray.unshift({ k: bee });
-    prog.tidy = true;
-    saveProg();
-  }
+  // A brand-new device opens with nothing earned: no count, no stickers, an empty board. Everything below is
+  // saved to this browser, so whatever she earns here stays here until she moves it with the backup code in ⚙️.
+  function saveProg() { prog.sound = { voice: voiceOn, chime: chimeOn, slow: slow }; try { localStorage.setItem('yoga-progress', JSON.stringify(prog)); } catch (e) {} }
   function accOpen(k) { return PREVIEW_ALL || prog.total >= ACC_AT[k]; }
   function applyAcc() { glassesOn = accOpen('glasses') && prog.glassesOn; hatOn = accOpen('hat') && prog.hatOn; neckOn = accOpen('neck') && prog.neckOn; }
   function specialIdx(id) { return SPECIALS.indexOf(id); }
@@ -1091,7 +1104,11 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   function viewBoxOf(k) { return STICK_VB; }
   function hitOf(k) { return SZ * 0.5; }
   function randSticker() {
-    var pool = SK.map(function (_, i) { return 's' + i; }).concat(CHARS.map(function (c) { return 'f:' + c.id; }));
+    // the pool holds every sticker the app can give: the nine little badges, every friend, and the nine character
+    // stickers, so a new one is always something she has not got yet (until she has them all)
+    var pool = SK.map(function (_, i) { return 's' + i; })
+      .concat(CHARS.map(function (c) { return 'f:' + c.id; }))
+      .concat(CSTICK.map(function (_, i) { return 'c' + i; }));
     var have = prog.stickers.concat(prog.tray).map(function (s) { return s.k; });
     var fresh = pool.filter(function (k) { return have.indexOf(k) < 0; });
     var src = fresh.length ? fresh : pool;
@@ -1118,15 +1135,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     var box = $('boardPanel'); box.innerHTML = '';
     box.setAttribute('role', 'group'); box.setAttribute('aria-label', '스티커 목록');
     var row = document.createElement('div'); row.className = 'trayrow';
-    // the nine character stickers and the received stickers are one list: press to stick, peel to send it back
-    CSTICK.forEach(function (cs, i) {
-      var k = 'c' + i;
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'tk ch';
-      b.setAttribute('aria-label', cs.n + ' 스티커 붙이기'); b.title = cs.n;
-      b.innerHTML = '<svg viewBox="' + viewBoxOf(k) + '" aria-hidden="true">' + stickerSvg(k) + '</svg>';
-      b.addEventListener('click', function () { placeSticker(k); saveProg(); renderStickers(); renderProgress(); });
-      row.appendChild(b);
-    });
+    // only the stickers she really got wait here (press to stick, peel off the stage to send one back).
+    // The nine character stickers are not listed up front: they come out of the random pool like the badges.
     prog.tray.forEach(function (t, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tk';
       b.setAttribute('aria-label', '스티커 붙이기');
@@ -1135,12 +1145,22 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       row.appendChild(b);
     });
     box.appendChild(row);
+    if (!prog.tray.length) {
+      var e = document.createElement('p'); e.className = 'empty';
+      e.textContent = '아직 스티커가 없어요. 루틴을 끝까지 하면 하나씩 받아요.';
+      box.appendChild(e);
+    }
   }
   // The board keeps exactly the height the item box has, so opening it never pushes the page around;
-  // the list inside scrolls when it outgrows that height.
+  // the list inside scrolls when it outgrows that height. The 💫 button is placed on the chip line itself,
+  // measured each time, so it stays level with the item chips in portrait, landscape and on any font size.
   function syncBoardHeight() {
-    var iv = $('itemView'), bp = $('boardPanel');
+    var iv = $('itemView'), bp = $('boardPanel'), ip = $('itemPanel'), gh = $('goalHint'), bb = $('boardBtn');
     if (!iv || !bp) return;
+    if (ip && gh && bb) {
+      var off = Math.round(ip.getBoundingClientRect().top - gh.getBoundingClientRect().top);
+      bb.style.marginTop = (off > 0 ? off : 0) + 'px';
+    }
     var h = Math.round(iv.getBoundingClientRect().height);
     if (h > 0) bp.style.height = h + 'px';
   }
@@ -1336,18 +1356,118 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   showVoiceStatus();
 
   function toggle(btn, on, onText, offText) { btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? onText : offText; }
+  function applySound() {
+    var s = prog.sound || {};
+    voiceOn = s.voice !== false; chimeOn = s.chime !== false; slow = s.slow !== false;
+    calib = slow ? 0.24 : 0.19;
+    toggle($('voiceBtn'), voiceOn, '목소리 안내 켬', '목소리 안내 끔');
+    toggle($('chimeBtn'), chimeOn, '종소리 켬', '종소리 끔');
+    toggle($('slowBtn'), slow, '천천히 말하기', '보통 속도');
+    if (!voiceOn) stopSpeech();
+  }
   $('soundBtn').addEventListener('click', function () {
     var p = $('soundPanel');
     p.hidden = !p.hidden;
     this.setAttribute('aria-expanded', String(!p.hidden));
+    if (!p.hidden && $('setPanel')) { $('setPanel').hidden = true; $('gearBtn').setAttribute('aria-expanded', 'false'); }
     fitStage();
   });
   $('voiceBtn').addEventListener('click', function () {
-    voiceOn = !voiceOn; toggle(this, voiceOn, '목소리 안내 켬', '목소리 안내 끔');
+    voiceOn = !voiceOn; toggle(this, voiceOn, '목소리 안내 켬', '목소리 안내 끔'); saveProg();
     if (!voiceOn) stopSpeech();
   });
-  $('chimeBtn').addEventListener('click', function () { chimeOn = !chimeOn; toggle(this, chimeOn, '종소리 켬', '종소리 끔'); });
-  $('slowBtn').addEventListener('click', function () { slow = !slow; calib = slow ? 0.24 : 0.19; toggle(this, slow, '천천히 말하기', '보통 속도'); });
+  $('chimeBtn').addEventListener('click', function () { chimeOn = !chimeOn; toggle(this, chimeOn, '종소리 켬', '종소리 끔'); saveProg(); });
+  $('slowBtn').addEventListener('click', function () { slow = !slow; calib = slow ? 0.24 : 0.19; toggle(this, slow, '천천히 말하기', '보통 속도'); saveProg(); });
+
+  // ---------- backup / restore (⚙️) ----------
+  // Everything she earns lives in this browser only, so one short code carries the whole board to another device:
+  // how many routines are done, which stars are filled, the friend and routine picked, the stickers still waiting,
+  // the stickers already stuck on the sky with their place, size and angle, the items and the sound choices.
+  function okKey(k) {
+    if (typeof k !== 'string' || !k) return false;
+    if (k.indexOf('f:') === 0) return !!charById(k.slice(2));
+    if (k.charAt(0) === 'c') return isChar(k);
+    if (k.charAt(0) === 's') { var n = +k.slice(1); return /^s\d+$/.test(k) && n >= 0 && n < SK.length; }
+    return false;
+  }
+  function bakState() {
+    return {
+      app: 'byeolbit-yoga', v: 2,
+      total: prog.total,
+      char: CHARS[charIdx].id,
+      routine: ROUTINES[routineIdx].id,
+      tray: prog.tray.map(function (t) { return t.k; }),
+      stickers: prog.stickers.map(function (s) { return { k: s.k, x: s.x, y: s.y, r: s.r, s: s.s }; }),
+      items: { glasses: !!prog.glassesOn, hat: !!prog.hatOn, neck: !!prog.neckOn },
+      sound: { voice: voiceOn, chime: chimeOn, slow: slow }
+    };
+  }
+  function bakText() { return JSON.stringify(bakState()); }
+  function setMsg(t, bad) { var m = $('setMsg'); m.textContent = t; m.className = 'setmsg' + (bad ? ' bad' : ''); }
+  function restoreText(txt) {
+    var o;
+    try { o = JSON.parse(txt); } catch (e) { setMsg('형식이 맞지 않아요. 복사한 내용을 그대로 붙여넣어 주세요.', true); return false; }
+    if (!o || typeof o !== 'object') { setMsg('형식이 맞지 않아요.', true); return false; }
+    var it = o.items || {}, tray = [], st = [];
+    (o.tray || []).forEach(function (t) { var k = typeof t === 'string' ? t : (t && t.k); if (okKey(k)) tray.push({ k: k }); });
+    (o.stickers || []).forEach(function (s) {
+      if (!s) return;
+      var k = typeof s === 'string' ? s : s.k;
+      if (!okKey(k)) return;
+      st.push({
+        k: k,
+        x: Math.round(clamp(+s.x || 200, 4, 396)), y: Math.round(clamp(+s.y || 120, -22, 284)),
+        r: Math.round(clamp(+s.r || 0, -180, 180)), s: +clamp(+s.s || 1, 0.4, 3.6).toFixed(2)
+      });
+    });
+    prog.total = Math.max(0, Math.floor(+o.total || 0));
+    prog.glassesOn = !!(it.glasses || o.glasses); prog.hatOn = !!(it.hat || o.hat); prog.neckOn = !!(it.neck || o.neck);
+    prog.tray = tray.slice(-80); prog.stickers = st.slice(-80);
+    if (o.char) CHARS.forEach(function (c, i) { if (c.id === o.char) charIdx = i; });
+    if (o.routine) ROUTINES.forEach(function (r, i) { if (r.id === o.routine) routineIdx = i; });
+    if (!isOpen(CHARS[charIdx].id)) charIdx = 0;
+    if (o.sound) prog.sound = { voice: o.sound.voice !== false, chime: o.sound.chime !== false, slow: o.sound.slow !== false };
+    save(); saveProg(); applySound(); applyAcc(); applyChar(CHARS[charIdx]);
+    buildPickers(); renderStickers(); renderTray(); renderProgress(); syncBoardHeight();
+    setMsg('복원했어요. 지금까지 ' + prog.total + '번 · 스티커 ' + (prog.stickers.length + prog.tray.length) + '장.');
+    return true;
+  }
+  function resetAll() {
+    if (!window.confirm('이 기기에 저장된 기록을 모두 지울까요? 되돌릴 수 없어요.')) return;
+    prog.total = 0; prog.glassesOn = false; prog.hatOn = false; prog.neckOn = false;
+    prog.stickers = []; prog.tray = []; charIdx = 0; routineIdx = 0;
+    save(); saveProg(); applyAcc(); applyChar(CHARS[charIdx]);
+    buildPickers(); renderStickers(); renderTray(); renderProgress(); syncBoardHeight();
+    $('bakOut').value = bakText();
+    setMsg('처음 상태로 지웠어요. 0번 · 스티커 0장이에요.');
+  }
+  $('gearBtn').addEventListener('click', function () {
+    var p = $('setPanel');
+    p.hidden = !p.hidden;
+    this.setAttribute('aria-expanded', String(!p.hidden));
+    if (!p.hidden) {
+      $('soundPanel').hidden = true; $('soundBtn').setAttribute('aria-expanded', 'false');
+      $('bakOut').value = bakText(); $('bakIn').value = ''; setMsg('');
+    }
+    fitStage();
+  });
+  $('copyBtn').addEventListener('click', function () {
+    var t = bakText(); $('bakOut').value = t;
+    var done = function () { setMsg('복사했어요. 다른 기기에서 붙여넣으면 그대로 이어져요.'); };
+    var manual = function () {
+      try {
+        var b = $('bakOut'); b.focus(); b.select();
+        if (document.execCommand('copy')) done();
+        else setMsg('지금 기록 칸을 길게 눌러 직접 복사해 주세요.', true);
+      } catch (e) { setMsg('지금 기록 칸을 길게 눌러 직접 복사해 주세요.', true); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, manual); return; }
+    manual();
+  });
+  $('restoreBtn').addEventListener('click', function () {
+    if (restoreText($('bakIn').value)) $('bakOut').value = bakText();
+  });
+  $('resetBtn').addEventListener('click', resetAll);
 
   [['glassBtn', 'glassesOn'], ['hatBtn', 'hatOn'], ['neckBtn', 'neckOn']].forEach(function (p) {
     $(p[0]).addEventListener('click', function () {
@@ -1664,8 +1784,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
   // @@APP_INIT
   load(); loadProg();
+  applySound();
   if (!isOpen(CHARS[charIdx].id)) charIdx = 0;
-  tidyTray();
   applyAcc();
   applyChar(CHARS[charIdx]);
   buildPickers();
@@ -1674,7 +1794,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   syncBoardHeight();
   render();
   requestAnimationFrame(frame);
-  window.__yoga = { setAcc: function (o) { Object.assign(prog, o); applyAcc(); applyChar(CHARS[charIdx]); }, setChar: function (i) { charIdx = i; applyChar(CHARS[i]); },  Z: Z, ROUTINES: ROUTINES, CHARS: CHARS, drawVec: drawVec, applyChar: applyChar, solve: solve, VIEWS: VIEWS, el: el, buildSched: buildSched, est: est, evalSched: evalSched, prog: prog, recordDone: recordDone, finish: finish, renderProgress: renderProgress };
+  window.__yoga = { setAcc: function (o) { Object.assign(prog, o); applyAcc(); applyChar(CHARS[charIdx]); }, setChar: function (i) { charIdx = i; applyChar(CHARS[i]); },  Z: Z, ROUTINES: ROUTINES, CHARS: CHARS, drawVec: drawVec, applyChar: applyChar, solve: solve, VIEWS: VIEWS, el: el, buildSched: buildSched, est: est, evalSched: evalSched, prog: prog, recordDone: recordDone, finish: finish, renderProgress: renderProgress, bak: bakState, bakText: bakText, restore: restoreText, resetAll: resetAll, randSticker: randSticker, sync: syncBoardHeight };
 })();
 </script>
 
