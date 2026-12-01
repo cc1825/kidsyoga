@@ -953,9 +953,18 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     if ($('play') && !$('play').hidden) reserve = Math.min(reserve, Math.round(avail * 0.35));
     var h = Math.round(window.innerHeight - stageEl.offsetTop - reserve);
     stageEl.style.height = Math.max(200, h) + 'px';
+    lastW = window.innerWidth; lastH = window.innerHeight;
     paintSkyFill();
   }
-  window.addEventListener('resize', fitStage);
+  var lastW = 0, lastH = 0, fitT = 0;
+  function fitOnResize() {          // a phone's URL bar sliding is not a resize worth re-flowing for
+    clearTimeout(fitT);
+    fitT = setTimeout(function () {
+      if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 100) return;
+      fitStage();
+    }, 120);
+  }
+  window.addEventListener('resize', fitOnResize);
   window.addEventListener('orientationchange', function () { setTimeout(fitStage, 260); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitStage(); });
 
