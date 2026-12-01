@@ -50,7 +50,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .stage { position: relative; width: 100%; border-radius: 0; overflow: hidden; border: 0;
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   background: linear-gradient(180deg, #1a1746 0%, #2a2262 68%, #3a2c78 100%); }
-.stage svg { display: block; width: 100%; height: auto; max-height: 74svh; }
+.stage svg { display: block; width: 100%; height: auto; max-height: 74svh; position: relative; }
+.skyfill { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.skyfill i { position: absolute; border-radius: 50%; background: #f4efff; animation: tw 4s ease-in-out infinite; }
 .tw { opacity: 0.75; animation: tw 4s ease-in-out infinite; }
 @keyframes tw { 50% { opacity: 0.2; } }
 @media (prefers-reduced-motion: reduce) { .tw { animation: none; } }
@@ -59,7 +61,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .startbar b { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1.25; }
 .startbar span { font-size: 14px; color: var(--muted); }
 .main { background: var(--gold); color: var(--gold-ink); border: 0; border-radius: 16px; min-height: 58px; padding: 0 22px; font-family: var(--font-display); font-size: 20px; flex: none; }
-.chars { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x proximity; }
+.chars { display: flex; flex-wrap: nowrap; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; padding: 4px 2px 8px; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .chip { flex: none; width: 78px; min-height: 113px; justify-content: flex-start; scroll-snap-align: start; background: var(--soft); border: 2px solid transparent; border-radius: 16px; padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; }
 .chip svg { width: 54px; height: 66px; display: block; overflow: visible; margin-bottom: 6px; }
 .chip[aria-checked="true"] { border-color: var(--gold); background: rgba(255, 217, 138, 0.12); }
@@ -99,22 +101,20 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .days i.today { outline: 2px solid var(--ink); outline-offset: 2px; }
 .stage::after { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--gold); border-radius: 18px; pointer-events: none; opacity: 0; transition: opacity .15s; }
 .stage.editing::after { opacity: 1; }
-#sky2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: start; }
+#sky2 { --tray: 204px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: start; }
 #sky2 .view { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 #sky2 .view.off { visibility: hidden; }
-#sky2 #boardPanel { contain: size; align-self: stretch; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+#sky2 #boardPanel { contain: size; align-self: stretch; }
 #sky2 #boardPanel.off { overflow: hidden; }
-#sky2 #boardPanel:not(.off) { contain: none; overflow: visible; }
+/* one sticker list in a fixed-size box that scrolls: character stickers and received stickers sit together, no section labels */
+#sky2 #boardPanel:not(.off) { contain: none; height: var(--tray, 196px); max-height: var(--tray, 196px); padding: 2px 2px 6px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 #sky2 #boardBtn { grid-area: 1 / 2; align-self: start; margin-top: 30px; }
 #boardBtn { flex: none; font-size: 20px; line-height: 1; padding: 6px 12px; }
 #boardBtn[aria-pressed="true"] { border-color: var(--gold); background: rgba(255, 217, 138, 0.18); }
 #nextHint { white-space: pre-line; }
-#trayHint { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
-.pal { margin: 0 0 12px; }
-.pal p { margin: 0 0 8px; font-size: 13px; color: var(--gold); }
 .tk.ch { width: 60px; height: 60px; padding: 3px; }
 .tk.ch svg { width: 100%; height: 100%; }
-.trayrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.trayrow { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px; }
 .tk { width: 46px; height: 46px; padding: 4px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); display: grid; place-items: center; }
 .tk svg { width: 100%; height: 100%; display: block; }
 .accs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -136,15 +136,35 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   .cue { font-size: 34px; }
   .controls button { min-height: 68px; font-size: 22px; }
   .main { min-height: 68px; font-size: 24px; }
-  .chars { flex-wrap: wrap; overflow: visible; }
   .chip { width: 96px; font-size: 16px; min-height: 131px; }
   .chip svg { width: 66px; height: 81px; }
   .card b { font-size: 21px; }
   .card span { font-size: 15px; }
+  #sky2 { --tray: 164px; }
 }
 @media (min-width: 900px) {
   .stage svg { max-height: 70svh; }
   .cue { font-size: 38px; min-height: calc(1.35em * 2); }
+  #sky2 { --tray: 180px; }
+  .tk { width: 56px; height: 56px; }
+  .tk.ch { width: 84px; height: 84px; }
+}
+
+/* landscape: the night sky fills the whole width, the picture keeps the phone's 380:318 shape and grows
+   to whatever height is left under the header so the fairy is as big as the screen allows,
+   and the start bar still lands on the first screen. */
+@media (orientation: landscape) and (min-width: 600px) {
+  .topbar { padding-top: 8px; padding-bottom: 6px; }
+  h1 { font-size: 26px; }
+  h1 small { font-size: 12px; margin-top: 0; }
+  .startbar { min-height: 56px; }
+  .stage { display: grid; place-items: center; height: calc(100svh - 172px); min-height: 200px; }
+  .stage svg { width: auto; height: 100%; max-width: 100%; max-height: none; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  h1 small { display: none; }
+  .startbar { min-height: 48px; }
+  .stack { padding-top: 8px; }
 }
 </style>
 
@@ -164,6 +184,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   </section>
 
   <section class="stage">
+    <div class="skyfill" id="skyFill" aria-hidden="true"></div>
     <svg id="scene" viewBox="10 -30 380 318" role="img" aria-label="동물 옷을 입은 친구가 요가 동작을 보여 주는 그림">
       <defs>
         <radialGradient id="glow">
@@ -881,6 +902,58 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     starsG.appendChild(sc);
   }
 
+  // ---------- landscape fitting ----------
+  // On a wide screen the night sky fills the whole width, the picture keeps the phone's 380:318 shape,
+  // and it grows to whatever height is left under the header so the fairy is as big as the screen allows
+  // while the start bar (or the pose cue while playing) still lands on the first screen.
+  var stageEl = document.querySelector('.stage'), stackEl = document.querySelector('.stack'), skyFill = $('skyFill');
+  var skySeed = 11;
+  function rndSky() { skySeed = (skySeed * 16807) % 2147483647; return skySeed / 2147483647; }
+  function paintSkyFill() {
+    if (!skyFill) return;
+    var W = stageEl.clientWidth, H = stageEl.clientHeight, html = '';
+    var pw = Math.min(W, ($('scene').getBoundingClientRect().width || W));
+    var side = Math.max(0, (W - pw) / 2);
+    skySeed = 11;
+    [[0, side - 4], [W - side + 4, W]].forEach(function (band) {
+      var room = band[1] - band[0];
+      if (room < 14) return;
+      var n = Math.min(26, Math.round(room / 30));
+      for (var i = 0; i < n; i++) {
+        var x = band[0] + 4 + rndSky() * (room - 8);
+        var y = 6 + rndSky() * (H - 12);
+        var r = 0.6 + rndSky() * 1.1;
+        var o = +(0.3 + rndSky() * 0.55).toFixed(2);
+        var dl = +(rndSky() * 4).toFixed(2);
+        html += '<i style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + (r * 2).toFixed(1) +
+                'px;height:' + (r * 2).toFixed(1) + 'px;opacity:' + o + ';animation-delay:' + dl + 's"></i>';
+      }
+    });
+    skyFill.innerHTML = html;
+  }
+  function fitStage() {
+    if (!stageEl) return;
+    if (!window.matchMedia('(orientation: landscape) and (min-width: 600px)').matches) {
+      stageEl.style.height = '';
+      if (skyFill) skyFill.innerHTML = '';
+      return;
+    }
+    var view = ($('play') && !$('play').hidden) ? $('play') : $('home');
+    var block = null;
+    if (view) for (var i = 0; i < view.children.length; i++) { if (view.children[i].offsetHeight > 0) { block = view.children[i]; break; } }
+    var gapBelow = stackEl ? (parseFloat(getComputedStyle(stackEl).paddingTop) || 0) : 16;
+    var avail = Math.round(window.innerHeight - stageEl.offsetTop);
+    var reserve = (block ? block.offsetHeight : 0) + gapBelow + 8;
+    // while a routine plays, the pose matters more than the text: keep most of the height for the fairy
+    if ($('play') && !$('play').hidden) reserve = Math.min(reserve, Math.round(avail * 0.35));
+    var h = Math.round(window.innerHeight - stageEl.offsetTop - reserve);
+    stageEl.style.height = Math.max(200, h) + 'px';
+    paintSkyFill();
+  }
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', function () { setTimeout(fitStage, 260); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitStage(); });
+
   // ---------- state ----------
   var charIdx = 0, routineIdx = 0;
   var mode = 'home', started = false, running = false, done = false;
@@ -991,27 +1064,20 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   function stickerChip(s) { return '<div class="chip"><svg viewBox="' + viewBoxOf(s.k) + '" aria-hidden="true">' + stickerSvg(s.k) + '</svg><span>새 스티커</span></div>'; }
   function renderTray() {
     var box = $('boardPanel'); box.innerHTML = '';
-    var pal = document.createElement('div'); pal.className = 'pal';
-    var ph = document.createElement('p'); ph.id = 'palHint'; ph.textContent = '캐릭터 스티커 · 눌러서 붙여요';
-    var prow = document.createElement('div'); prow.className = 'trayrow';
+    box.setAttribute('role', 'group'); box.setAttribute('aria-label', '스티커 목록');
+    var row = document.createElement('div'); row.className = 'trayrow';
+    // the nine character stickers and the received stickers are one list: press to stick, peel to send it back
     CSTICK.forEach(function (cs, i) {
+      var k = 'c' + i;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tk ch';
       b.setAttribute('aria-label', cs.n + ' 스티커 붙이기'); b.title = cs.n;
-      b.innerHTML = '<svg viewBox="-34 -34 68 68" aria-hidden="true">' + stickerSvg('c' + i) + '</svg>';
-      b.addEventListener('click', function () { placeSticker('c' + i); saveProg(); renderStickers(); renderProgress(); });
-      prow.appendChild(b);
+      b.innerHTML = '<svg viewBox="' + viewBoxOf(k) + '" aria-hidden="true">' + stickerSvg(k) + '</svg>';
+      b.addEventListener('click', function () { placeSticker(k); saveProg(); renderStickers(); renderProgress(); });
+      row.appendChild(b);
     });
-    pal.appendChild(ph); pal.appendChild(prow); box.appendChild(pal);
-    var sep = document.createElement('p'); sep.id = 'trayHint'; sep.textContent = '받은 스티커';
-    box.appendChild(sep);
-    if (!prog.tray.length) {
-      var lab = document.createElement('p'); lab.className = 'note';
-      lab.textContent = '아직 없어요. 루틴을 끝내면 스티커가 모여요. 붙인 스티커는 눌러서 떼요.';
-      box.appendChild(lab);
-    }
-    var row = document.createElement('div'); row.className = 'trayrow';
     prog.tray.forEach(function (t, i) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'tk'; b.setAttribute('aria-label', '스티커 붙이기');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tk';
+      b.setAttribute('aria-label', '스티커 붙이기');
       b.innerHTML = '<svg viewBox="' + viewBoxOf(t.k) + '" aria-hidden="true">' + stickerSvg(t.k) + '</svg>';
       b.addEventListener('click', function () { prog.tray.splice(i, 1); placeSticker(t.k); saveProg(); renderStickers(); renderTray(); renderProgress(); });
       row.appendChild(b);
@@ -1198,6 +1264,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     var p = $('soundPanel');
     p.hidden = !p.hidden;
     this.setAttribute('aria-expanded', String(!p.hidden));
+    fitStage();
   });
   $('voiceBtn').addEventListener('click', function () {
     voiceOn = !voiceOn; toggle(this, voiceOn, '목소리 안내 켬', '목소리 안내 끔');
@@ -1362,6 +1429,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     $('home').hidden = m !== 'home';
     $('play').hidden = m !== 'play';
     if (m === 'play') setEdit(false);
+    fitStage();
   }
   function startRoutine() {
     unlockAudio();
