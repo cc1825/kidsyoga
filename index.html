@@ -163,8 +163,12 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   .stage svg { width: auto; height: 100%; max-width: 100%; max-height: none; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
+  h1 { font-size: 22px; }
   h1 small { display: none; }
-  .startbar { min-height: 48px; }
+  .topbar { padding-top: 4px; padding-bottom: 4px; }
+  .pill { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+  .startbar { min-height: 44px; }
+  .startbar .main { min-height: 48px; font-size: 20px; padding: 0 18px; }
   .stack { padding-top: 8px; }
 }
 </style>
