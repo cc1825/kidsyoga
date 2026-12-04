@@ -300,9 +300,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
           <circle id="slvFar" r="8.5"/>
         </g>
         <linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ff9ecb"/><stop offset=".28" stop-color="#ffd166"/>
-          <stop offset=".52" stop-color="#8fe3a5"/><stop offset=".76" stop-color="#8fd3ff"/>
-          <stop offset="1" stop-color="#c3a9ff"/>
+          <stop offset="0" stop-color="#ff8a8a"/><stop offset=".16" stop-color="#ffb26b"/>
+          <stop offset=".33" stop-color="#ffe066"/><stop offset=".5" stop-color="#8fe3a5"/>
+          <stop offset=".66" stop-color="#7cc4ff"/><stop offset=".83" stop-color="#8b9bfc"/>
+          <stop offset="1" stop-color="#c9a4ff"/>
         </linearGradient>
       </defs>
       <g id="stars"></g>
@@ -1667,9 +1668,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   // 9번 채우면 열려요. 세 가지 기본 아이템(하트 안경·잠자리 모자·별 목걸이)이 모두 열리는 날과 같아요.
   // 적은 말에서 '색깔' '모양' '무엇에 다는지'를 읽어 그 자리에서 그림을 그려 요정에게 붙여 줘요.
   var CUSTOM_AT = 9, CUSTOM_MAX = 24;
-  var RBW = ['#ff9ecb', '#ffd166', '#8fe3a5', '#8fd3ff', '#c3a9ff'];
+  // 무지개 색: 빨·주·노·초·파·남·보 일곱 가지(RBW). '무지개'는 색깔, '무지개 모양'은 모양이에요.
+  var RBW = ['#ff8a8a', '#ffb26b', '#ffe066', '#8fe3a5', '#7cc4ff', '#8b9bfc', '#c9a4ff'];
   var COLORS = [
-    { w: ['무지개', '레인보우', 'rainbow', '무지개빛'], n: '무지개', hex: '#ff9ecb', dk: '#8b6bb8', lt: '#fff0f8', rb: 1 },
+    { w: ['무지개', '레인보우', 'rainbow', '무지개빛'], n: '무지개', hex: '#ff8a8a', dk: '#8b6bb8', lt: '#fff2fa', rb: 1 },
     { w: ['분홍', '핑크', 'pink', '로즈', 'rose', '연분홍'], n: '분홍', hex: '#ff9ecb', dk: '#d96a9d', lt: '#ffe3f1' },
     { w: ['빨강', '빨간', '레드', 'red', '다홍'], n: '빨강', hex: '#ff7070', dk: '#d44b4b', lt: '#ffd9d9' },
     { w: ['주황', '오렌지', 'orange', '살구'], n: '주황', hex: '#ffab5e', dk: '#d9803a', lt: '#ffe3c9' },
@@ -1708,7 +1710,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   var TYPES = [
     { k: 'crown', slot: 'head', n: '왕관', w: ['왕관', 'crown'], dm: 'star' },
     { k: 'tiara', slot: 'head', n: '티아라', w: ['티아라', 'tiara'], dm: 'gem' },
-    { k: 'wreath', slot: 'head', n: '화관', w: ['화관', '꽃관', '머리띠', 'headband', 'flower crown'], dm: 'flower' },
+    { k: 'wreath', slot: 'head', n: '화관', w: ['화관', '꽃관', 'flower crown'], dm: 'flower' },
+    { k: 'headband', slot: 'head', n: '머리띠', w: ['머리띠', '헤어밴드', '헤드밴드', '밴드', 'headband', 'hair band'], dm: '' },
     { k: 'hairpin', slot: 'head', n: '머리핀', w: ['머리핀', 'hairpin', 'hair clip', '집게핀', '클립'], dm: 'heart' },
     { k: 'hat', slot: 'head', n: '모자', w: ['모자', 'hat', 'cap', '고깔', '베레모', 'beanie'], dm: 'star' },
     { k: 'earring', slot: 'head', n: '귀걸이', w: ['귀걸이', 'earring', '이어링'], dm: 'star' },
@@ -1733,6 +1736,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   function fmt(v) { return Math.round(v * 10) / 10; }
   function typeByKey(k) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].k === k) return TYPES[i]; return TYPES[0]; }
   function motifName(k) { for (var i = 0; i < MOTIFS.length; i++) if (MOTIFS[i].k === k) return MOTIFS[i].n; return ''; }
+  function motifByKey(k) { for (var i = 0; i < MOTIFS.length; i++) if (MOTIFS[i].k === k) return MOTIFS[i]; return MOTIFS[0]; }
 
   // 마지막에 나온 낱말이 이겨요: 칩을 눌러 말을 덧붙이면 방금 고른 것이 쓰여요.
   function findWord(list, text, last) {
@@ -1756,39 +1760,57 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   // 아기 고양이는 색을 말하지 않아도 크림색이 자연스러워요
   var CATCOL = { n: '', hex: '#ffe3c2', dk: '#c99a6a', lt: '#fff4e6' };
 
+  // '무지개 모양'은 모양(무지개 그림), 그냥 '무지개'는 색깔이에요. 색과 모양을 먼저 갈라 둬요.
+  var RBWSHAPE = /무지개\s*(모양|무늬|그림)|레인보우\s*(모양|무늬)|rainbow\s*(shape|pattern)/;
+  var RBWSHAPE_G = /무지개\s*(모양|무늬|그림)|레인보우\s*(모양|무늬)|rainbow\s*(shape|pattern)/g;
+
   function parseItem(txt) {
     var raw = String(txt || '').replace(/\s+/g, ' ').trim();
     if (!raw) return null;
     var low = raw.toLowerCase();
-    var cHit = findWord(COLORS, low, true);
+    var shapeRb = RBWSHAPE.test(low);                       // '무지개 모양' = 모양 쪽
+    var lowC = low.replace(RBWSHAPE_G, ' ');                // 색으로 읽을 때는 모양 낱말을 빼요
+    var cHit = findWord(COLORS, lowC, true);
     var catWord = CATWORD.test(raw) || /(^|[^a-z])cats?($|[^a-z])|kitten/.test(low);
     var catType = CATBAND.test(raw) ? 'catband' : (CATWAND.test(raw) ? 'catwand' : '');
-    var tHit = findWord(GENTYPES, low, true);
+    var tHit = findWord(GENTYPES, lowC, true);
     var mHits = [];
     MOTIFS.forEach(function (m) {
-      var h = findWord([m], low, false);
+      if (m.k === 'rainbow') return;                        // 무지개 그림은 모양 칩으로만
+      var h = findWord([m], lowC, false);
       if (h) mHits.push(h);
     });
+    if (shapeRb) mHits.push({ e: motifByKey('rainbow'), p: 9999, w: '무지개 모양' });
     mHits.sort(function (a, b) { return a.p - b.p; });
     if (!cHit && !tHit && !mHits.length && !catWord) return null;
-    // '고양이'는 모양 낱말로도 쓰여요: 고양이만 → 아기 고양이, 고양이+화관/머리띠 → 고양이 귀 머리띠, 고양이+마법봉 → 고양이 마법봉
-    var catMotif = !!(mHits.length && mHits[0].e.k === 'cat');
+    // 모양 여러 개 중 고양이는 '고양이 모티브'로 따로 기억해요 (고양이 화관·고양이 날개·고양이 선글라스)
+    var pool = mHits.map(function (h) { return h.e.k; });
+    var catMotif = pool.indexOf('cat') >= 0;
     var type;
     if (catType) type = typeByKey(catType);
-    else if (catMotif && tHit && tHit.e.k === 'wreath') type = typeByKey('catband');
-    else if (catMotif && tHit && tHit.e.k === 'wand') type = typeByKey('catwand');
     else if (tHit) type = tHit.e;
     else if (catWord || catMotif) type = typeByKey('kitten');     // "고양이"만 적으면 매트 옆 아기 고양이
-    else type = typeByKey(INFER[mHits.length ? mHits[0].e.k : ''] || 'tiara');
+    else type = typeByKey(INFER[pool[0]] || 'tiara');
     var isCat = type.k === 'catband' || type.k === 'catwand' || type.k === 'kitten';
-    var col = cHit ? cHit.e : (type.k === 'kitten' ? CATCOL : DEFAULT_COLOR);
-    var m1 = isCat ? '' : (mHits[0] ? mHits[0].e.k : (type.dm || ''));
-    var m2 = isCat ? '' : (mHits[1] ? mHits[1].e.k : (mHits[0] ? (type.dm || '') : ''));
+    var m1 = '', m2 = '';
+    if (!isCat) {
+      if (catMotif) {
+        m1 = 'cat';
+        m2 = pool.filter(function (k) { return k !== 'cat'; })[0] || '';     // 무지개 고양이 날개 → 고양이 + 무지개
+      } else {
+        m1 = pool[0] || type.dm || '';
+        m2 = pool[1] || (pool[0] ? (type.dm || '') : '');
+      }
+    }
     if (m1 === m2) m2 = '';
-    var rb = !!(col.rb || m1 === 'rainbow' || m2 === 'rainbow');
+    var col = cHit ? cHit.e : (type.k === 'kitten' ? CATCOL : DEFAULT_COLOR);
+    var rb = !!(col.rb || shapeRb || m1 === 'rainbow' || m2 === 'rainbow');
     return {
       text: raw, type: type.k, slot: type.slot, tn: type.n,
-      color: col.hex, dark: col.dk, light: col.lt || col.hex, cn: col.n,
+      color: rb ? RBW[0] : col.hex,
+      dark: rb ? '#8b6bb8' : col.dk,
+      light: rb ? '#fff2fa' : (col.lt || col.hex),
+      cn: rb ? '무지개' : col.n,
       m1: m1, m2: m2, rb: rb
     };
   }
@@ -1875,14 +1897,135 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
         'C' + fmt(x - s * 0.5) + ' ' + fmt(y + s) + ' ' + fmt(x - s * 0.9) + ' ' + fmt(y + s * 0.15) + ' ' + fmt(x) + ' ' + fmt(y - s) + 'Z" fill="' + c + '"' + st + '/>';
     }
     if (k === 'rainbow') {
-      for (i = 0; i < 3; i++) {
-        o += '<path d="M' + fmt(x - s + i * s * 0.3) + ' ' + fmt(y + s * 0.55) + 'A' + fmt(s - i * s * 0.3) + ' ' + fmt(s - i * s * 0.3) + ' 0 0 1 ' +
-          fmt(x + s - i * s * 0.3) + ' ' + fmt(y + s * 0.55) + '" fill="none" stroke="' + RBW[i * 2] + '" stroke-width="' + fmt(s * 0.34) + '" stroke-linecap="round"/>';
+      var rc = [RBW[0], RBW[2], RBW[4], RBW[6]];
+      for (i = 0; i < 4; i++) {
+        o += '<path d="M' + fmt(x - s + i * s * 0.25) + ' ' + fmt(y + s * 0.6) + 'A' + fmt(s - i * s * 0.25) + ' ' + fmt(s - i * s * 0.25) + ' 0 0 1 ' +
+          fmt(x + s - i * s * 0.25) + ' ' + fmt(y + s * 0.6) + '" fill="none" stroke="' + rc[i] + '" stroke-width="' + fmt(s * 0.23) + '" stroke-linecap="round"/>';
       }
       return o;
     }
     if (k === 'cat') return catGlyph(x, y, s, c, d);
     return '<circle cx="' + fmt(x) + '" cy="' + fmt(y) + '" r="' + fmt(s * 0.8) + '" fill="' + c + '"' + st + '/>';
+  }
+
+  // ---- 무지개 색 ----
+  // 모든 아이템이 빨·주·노·초·파·남·보를 다 보여 주도록, 아이템마다 모양에 맞는 방향·주기로 그라데이션을 새로 만들어요.
+  // 넓은 아이템(날개·망토)은 두 번 반복해서 일곱 색이 계속 이어져 보이게 해요.
+  var rbwSeq = 0, rbwPool = '';
+  var RBW_STOPS = (function () {
+    var s = '', i;
+    for (i = 0; i < RBW.length; i++) s += '<stop offset="' + (i / RBW.length).toFixed(4) + '" stop-color="' + RBW[i] + '"/>';
+    return s + '<stop offset="1" stop-color="' + RBW[0] + '"/>';
+  })();
+  // cx,cy: 그라데이션 중심 · len: 한 주기가 보이는 길이 · ang: 축 각도(0=가로, 90=세로) · rep: 반복 횟수
+  function rbw(cx, cy, len, ang, rep) {
+    var id = 'rw' + (++rbwSeq), L = len / (rep || 1);
+    rbwPool += '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + fmt(-L / 2) + '" y1="0" x2="' + fmt(L / 2) + '" y2="0"' +
+      ' gradientTransform="translate(' + fmt(cx) + ' ' + fmt(cy) + ') rotate(' + (ang || 0) + ')"' +
+      ((rep || 1) > 1 ? ' spreadMethod="repeat"' : '') + '>' + RBW_STOPS + '</linearGradient>';
+    return 'url(#' + id + ')';
+  }
+
+  // ---- 모양 길(path) 도우미 ----
+  function polyPts(cx, cy, r, rr, n, rot) {
+    var out = [], i, a, rad, step = Math.PI / n;
+    for (i = 0; i < n * 2; i++) {
+      a = (rot === undefined ? -Math.PI / 2 : rot) + i * step;
+      rad = i % 2 ? rr : r;
+      out.push(fmt(cx + Math.cos(a) * rad) + ',' + fmt(cy + Math.sin(a) * rad));
+    }
+    return out.join(' ');
+  }
+  function sparkleD(cx, cy, s) {
+    return 'M' + fmt(cx) + ' ' + fmt(cy - s) + 'Q' + fmt(cx + s * 0.16) + ' ' + fmt(cy - s * 0.16) + ' ' + fmt(cx + s) + ' ' + fmt(cy) +
+      'Q' + fmt(cx + s * 0.16) + ' ' + fmt(cy + s * 0.16) + ' ' + fmt(cx) + ' ' + fmt(cy + s) +
+      'Q' + fmt(cx - s * 0.16) + ' ' + fmt(cy + s * 0.16) + ' ' + fmt(cx - s) + ' ' + fmt(cy) +
+      'Q' + fmt(cx - s * 0.16) + ' ' + fmt(cy - s * 0.16) + ' ' + fmt(cx) + ' ' + fmt(cy - s) + 'Z';
+  }
+  function leafD(cx, cy, s) {
+    return 'M' + fmt(cx) + ' ' + fmt(cy + s) + 'C' + fmt(cx - s * 1.1) + ' ' + fmt(cy + s * 0.2) + ' ' + fmt(cx - s * 0.4) + ' ' + fmt(cy - s * 0.9) + ' ' + fmt(cx) + ' ' + fmt(cy - s) +
+      'C' + fmt(cx + s * 0.75) + ' ' + fmt(cy - s * 0.5) + ' ' + fmt(cx + s * 0.6) + ' ' + fmt(cy + s * 0.6) + ' ' + fmt(cx) + ' ' + fmt(cy + s) + 'Z';
+  }
+  function dropD(cx, cy, s) {
+    return 'M' + fmt(cx) + ' ' + fmt(cy - s) + 'C' + fmt(cx + s * 0.9) + ' ' + fmt(cy + s * 0.15) + ' ' + fmt(cx + s * 0.5) + ' ' + fmt(cy + s) + ' ' + fmt(cx) + ' ' + fmt(cy + s) +
+      'C' + fmt(cx - s * 0.5) + ' ' + fmt(cy + s) + ' ' + fmt(cx - s * 0.9) + ' ' + fmt(cy + s * 0.15) + ' ' + fmt(cx) + ' ' + fmt(cy - s) + 'Z';
+  }
+  // 꽃 한 송이: 꽃잎 다섯 개를 한 줄(path)로 이어 그려요
+  function flowerD(cx, cy, r) {
+    var o = '', i, a0, a1, x0, y0, x1, y1, rv = r * 0.5, R = r * 0.34;
+    for (i = 0; i < 5; i++) {
+      a0 = -Math.PI / 2 + i * 2 * Math.PI / 5 - Math.PI / 5;
+      a1 = a0 + 2 * Math.PI / 5;
+      x0 = cx + Math.cos(a0) * rv; y0 = cy + Math.sin(a0) * rv;
+      x1 = cx + Math.cos(a1) * rv; y1 = cy + Math.sin(a1) * rv;
+      o += (i === 0 ? 'M' + fmt(x0) + ' ' + fmt(y0) : '') + 'A' + fmt(R) + ' ' + fmt(R) + ' 0 0 1 ' + fmt(x1) + ' ' + fmt(y1);
+    }
+    return o + 'Z';
+  }
+
+  // ---- 선글라스 알: 고른 모양이 그대로 렌즈가 돼요 ----
+  function lensShape(k, x, y, r, fill, rim, sw) {
+    var a = ' fill="' + fill + '"';
+    if (rim !== 'none') a += ' stroke="' + rim + '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round"';
+    var i, o;
+    if (k === 'heart') return '<path d="' + heartD(x, y + r * 0.06, r * 0.9) + '"' + a + '/>';
+    if (k === 'star') return '<polygon points="' + polyPts(x, y, r * 1.08, r * 0.5, 5) + '"' + a + '/>';
+    if (k === 'flower') return '<path d="' + flowerD(x, y, r) + '"' + a + '/>';
+    if (k === 'butterfly') {
+      return '<g' + a + '>' +
+        '<ellipse cx="' + fmt(x - r * 0.5) + '" cy="' + fmt(y - r * 0.2) + '" rx="' + fmt(r * 0.58) + '" ry="' + fmt(r * 0.74) + '" transform="rotate(-28 ' + fmt(x - r * 0.5) + ' ' + fmt(y - r * 0.2) + ')"/>' +
+        '<ellipse cx="' + fmt(x + r * 0.5) + '" cy="' + fmt(y - r * 0.2) + '" rx="' + fmt(r * 0.58) + '" ry="' + fmt(r * 0.74) + '" transform="rotate(28 ' + fmt(x + r * 0.5) + ' ' + fmt(y - r * 0.2) + ')"/>' +
+        '<ellipse cx="' + fmt(x) + '" cy="' + fmt(y + r * 0.06) + '" rx="' + fmt(r * 0.15) + '" ry="' + fmt(r * 0.8) + '"/></g>';
+    }
+    if (k === 'moon') return '<path d="' + moonD(x, y, r * 1.02) + '"' + a + '/>';
+    if (k === 'cloud') {
+      return '<g' + a + '>' +
+        '<circle cx="' + fmt(x - r * 0.48) + '" cy="' + fmt(y + r * 0.14) + '" r="' + fmt(r * 0.46) + '"/>' +
+        '<circle cx="' + fmt(x + r * 0.02) + '" cy="' + fmt(y - r * 0.16) + '" r="' + fmt(r * 0.6) + '"/>' +
+        '<circle cx="' + fmt(x + r * 0.54) + '" cy="' + fmt(y + r * 0.18) + '" r="' + fmt(r * 0.42) + '"/>' +
+        '<rect x="' + fmt(x - r * 0.6) + '" y="' + fmt(y + r * 0.04) + '" width="' + fmt(r * 1.2) + '" height="' + fmt(r * 0.5) + '" rx="' + fmt(r * 0.25) + '"/></g>';
+    }
+    if (k === 'sparkle') return '<path d="' + sparkleD(x, y, r * 1.1) + '"' + a + '/>';
+    if (k === 'snow') return '<polygon points="' + polyPts(x, y, r * 1.05, r * 0.42, 6) + '"' + a + '/>';
+    if (k === 'leaf') return '<path d="' + leafD(x, y, r) + '"' + a + '/>';
+    if (k === 'gem') return '<polygon points="' + fmt(x) + ',' + fmt(y - r) + ' ' + fmt(x + r * 0.86) + ',' + fmt(y - r * 0.08) + ' ' + fmt(x) + ',' + fmt(y + r) + ' ' + fmt(x - r * 0.86) + ',' + fmt(y - r * 0.08) + '"' + a + '/>';
+    if (k === 'note') {
+      return '<g' + a + '><ellipse cx="' + fmt(x - r * 0.26) + '" cy="' + fmt(y + r * 0.5) + '" rx="' + fmt(r * 0.5) + '" ry="' + fmt(r * 0.36) + '"/>' +
+        '<rect x="' + fmt(x + r * 0.04) + '" y="' + fmt(y - r * 0.92) + '" width="' + fmt(r * 0.26) + '" height="' + fmt(r * 1.46) + '" rx="' + fmt(r * 0.13) + '"/>' +
+        '<path d="M' + fmt(x + r * 0.16) + ' ' + fmt(y - r * 0.9) + 'q' + fmt(r * 0.7) + ' ' + fmt(r * 0.08) + ' ' + fmt(r * 0.52) + ' ' + fmt(r * 0.6) + '" fill="none" stroke="' + fill + '" stroke-width="' + fmt(r * 0.2) + '" stroke-linecap="round"/></g>';
+    }
+    if (k === 'sun') {
+      o = '<g' + a + '><circle cx="' + fmt(x) + '" cy="' + fmt(y) + '" r="' + fmt(r * 0.62) + '"/>';
+      for (i = 0; i < 8; i++) {
+        o += '<rect x="' + fmt(x - r * 0.09) + '" y="' + fmt(y - r * 1.0) + '" width="' + fmt(r * 0.18) + '" height="' + fmt(r * 0.38) + '" rx="' + fmt(r * 0.09) + '" transform="rotate(' + (i * 45) + ' ' + fmt(x) + ' ' + fmt(y) + ')"/>';
+      }
+      return o + '</g>';
+    }
+    if (k === 'cat') {
+      return '<g' + a + '>' +
+        '<path d="M' + fmt(x - r * 0.78) + ' ' + fmt(y - r * 0.2) + 'L' + fmt(x - r * 0.6) + ' ' + fmt(y - r * 1.16) + 'L' + fmt(x - r * 0.06) + ' ' + fmt(y - r * 0.56) + 'Z"/>' +
+        '<path d="M' + fmt(x + r * 0.78) + ' ' + fmt(y - r * 0.2) + 'L' + fmt(x + r * 0.6) + ' ' + fmt(y - r * 1.16) + 'L' + fmt(x + r * 0.06) + ' ' + fmt(y - r * 0.56) + 'Z"/>' +
+        '<circle cx="' + fmt(x) + '" cy="' + fmt(y + r * 0.12) + '" r="' + fmt(r * 0.74) + '"/></g>';
+    }
+    if (k === 'drop') return '<path d="' + dropD(x, y, r) + '"' + a + '/>';
+    return '<circle cx="' + fmt(x) + '" cy="' + fmt(y) + '" r="' + fmt(r * 0.98) + '"' + a + '/>';
+  }
+  // 테두리는 같은 모양을 조금 크게 깔아서 만들어요 (안쪽 선이 겹쳐 보이지 않게)
+  function lensSvg(k, x, y, r, fill, rim, op) {
+    var back = '<g transform="translate(' + fmt(x) + ' ' + fmt(y) + ') scale(1.16) translate(' + fmt(-x) + ' ' + fmt(-y) + ')">' +
+      lensShape(k, x, y, r, rim, 'none', 0) + '</g>';
+    var glass = '<g opacity="' + op + '">' + lensShape(k, x, y, r, fill, 'none', 0) + '</g>';
+    return back + glass;
+  }
+  function glassesSvg(c, d, l, m, rb, tint) {
+    function lens(x) {
+      var fill = rb ? rbw(x, 4.4, 13, 16, 1) : c;
+      return lensSvg(m || '', x, 4.4, 6.3, fill, d, tint);
+    }
+    // 안경다리·코받침을 먼저 그어 두고 알을 위에 올려요 (별·하트처럼 넓은 모양도 다리를 깔끔하게 가림)
+    return '<path d="M-3.4 3.6q3.4 -2.2 6.8 0" fill="none" stroke="' + d + '" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M-14.6 3.2L-19.6 1.4M14.6 3.2L19.6 1.4" fill="none" stroke="' + d + '" stroke-width="1.5" stroke-linecap="round"/>' +
+      lens(-9.5) + lens(9.5);
   }
 
   // ---- 부위별 아이템 그림 (부위 좌표계) ----
@@ -1891,44 +2034,67 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   // hand: 손(h1) 기준, 팔뚝 방향이 +x
   function crownSvg(c, d, l, m, rb) {
     var s = '';
-    s += '<path d="M-14 -16.5 L-14 -26 L-7 -20 L0 -32 L7 -20 L14 -26 L14 -16.5 Z" fill="' + (rb ? 'url(#rbw)' : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>';
+    s += '<path d="M-14 -16.5 L-14 -26 L-7 -20 L0 -32 L7 -20 L14 -26 L14 -16.5 Z" fill="' + (rb ? rbw(0, -24, 30, 0, 1) : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>';
     s += '<rect x="-14.6" y="-21" width="29.2" height="5.6" rx="2.8" fill="' + l + '" stroke="' + d + '" stroke-width="1"/>';
-    s += glyph(m || 'star', 0, -18.2, 3.4, rb ? '#ff8fc0' : c, d);
+    s += glyph(m || 'star', 0, -18.2, 3.4, rb ? '#ffffff' : c, d);
     s += '<circle cx="-9.6" cy="-18.2" r="1.5" fill="' + d + '"/><circle cx="9.6" cy="-18.2" r="1.5" fill="' + d + '"/>';
     s += glyph('sparkle', -18, -27, 2.4, l, d) + glyph('sparkle', 18, -29, 2, l, d);
     return s;
   }
   function tiaraSvg(c, d, l, m, rb) {
-    var cc = rb ? RBW[4] : c;
-    return '<path d="M-12 -13.5 Q0 -18.5 12 -13.5" fill="none" stroke="' + cc + '" stroke-width="3" stroke-linecap="round"/>' +
+    return '<path d="M-12 -13.5 Q0 -18.5 12 -13.5" fill="none" stroke="' + (rb ? rbw(0, -15, 26, 0, 1) : c) + '" stroke-width="3" stroke-linecap="round"/>' +
       '<path d="M-11 -15 L-9.5 -21 L-5.5 -15.5 M0 -16.5 L0 -25 M11 -15 L9.5 -21 L5.5 -15.5" fill="none" stroke="' + d + '" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>' +
-      glyph(m || 'gem', 0, -12.5, 3.2, rb ? RBW[0] : c, d) +
+      glyph(m || 'gem', 0, -12.5, 3.2, rb ? rbw(0, -12.5, 7, 0, 1) : c, d) +
       glyph('sparkle', -16, -24, 2.2, l, d) + glyph('sparkle', 15, -26, 1.8, l, d);
   }
+  // 화관: 고양이 모양이면 꽃과 고양이 얼굴이 번갈아 달린 '고양이 화관'이 돼요
   function wreathSvg(c, d, l, m, rb) {
-    var s = '', i, a, x, y, cols = [c, rb ? RBW[2] : '#ffffff'], mx, my, ax, ay;
+    var s = '', i, a, x, y, mx, my, k, col, sc;
     for (i = 0; i < 8; i++) {                       // leaves peeking out between the flowers
       a = (-168 + (i + 0.5) * 19) * D2R;
       mx = 24.4 * Math.cos(a); my = -2 + 24.4 * Math.sin(a);
-      s += '<ellipse cx="' + fmt(mx) + '" cy="' + fmt(my) + '" rx="3.4" ry="1.7" fill="#79c98b" transform="rotate(' + fmt(-168 + (i + 0.5) * 19 + 90) + ' ' + fmt(mx) + ' ' + fmt(my) + ')"/>';
+      s += '<ellipse cx="' + fmt(mx) + '" cy="' + fmt(my) + '" rx="3.4" ry="1.7" fill="' + (rb ? '#8fdc9f' : '#79c98b') + '" transform="rotate(' + fmt(-168 + (i + 0.5) * 19 + 90) + ' ' + fmt(mx) + ' ' + fmt(my) + ')"/>';
     }
     for (i = 0; i < 9; i++) {
       a = (-168 + i * 19) * D2R;
       x = 22.2 * Math.cos(a); y = -2 + 22.2 * Math.sin(a);
-      s += glyph(m && m !== 'flower' && m !== 'rainbow' ? m : 'flower', x, y, 4.3, cols[i % 2], d);
+      k = 'flower';
+      if (m === 'cat') k = i % 2 ? 'flower' : 'cat';
+      else if (m && m !== 'flower' && m !== 'rainbow') k = m;
+      sc = k === 'cat' ? 4.6 : 4.3;
+      col = rb ? RBW[(i * 3) % RBW.length] : (i % 2 ? '#ffffff' : c);
+      s += glyph(k, x, y, sc, col, d);
     }
+    return s;
+  }
+  // 머리띠: 머리 위로 지나가는 띠. 고양이 모양이면 고양이 귀가 달린 머리띠예요
+  function headbandSvg(c, d, l, m, rb) {
+    if (m === 'cat') return catbandSvg(c, d, l, rb);
+    var band = rb ? rbw(0, -15, 36, 0, 1) : c;
+    var s = '<path d="M-16.4 -13.2Q0 -19.6 16.4 -13.2" fill="none" stroke="' + d + '" stroke-width="4.8" stroke-linecap="round"/>';
+    s += '<path d="M-16.4 -13.2Q0 -19.6 16.4 -13.2" fill="none" stroke="' + band + '" stroke-width="3.2" stroke-linecap="round"/>';
+    if (m === 'rainbow') {
+      s += glyph('rainbow', 0, -17.4, 3.6, l, d);
+    } else if (m) {
+      s += glyph(m, 0, -20.6, 3.8, rb ? '#ffffff' : l, d);
+    } else {
+      s += '<path d="M-1.4 -18.6Q-7 -23 -7.6 -18Q-7.8 -14.8 -1.4 -17.2Z" fill="' + (rb ? '#ffffff' : l) + '" stroke="' + d + '" stroke-width=".8" stroke-linejoin="round"/>';
+      s += '<path d="M1.4 -18.6Q7 -23 7.6 -18Q7.8 -14.8 1.4 -17.2Z" fill="' + (rb ? '#ffffff' : l) + '" stroke="' + d + '" stroke-width=".8" stroke-linejoin="round"/>';
+      s += '<circle cx="0" cy="-18" r="1.8" fill="' + band + '" stroke="' + d + '" stroke-width=".7"/>';
+    }
+    s += glyph('sparkle', -19.4, -22.4, 2.1, l, d) + glyph('sparkle', 19.4, -23.4, 1.7, l, d);
     return s;
   }
   function hairpinSvg(c, d, l, m, rb) {
     return '<g transform="translate(11.5 -12) rotate(-24)">' +
-      '<rect x="-7" y="-1.7" width="14" height="3.4" rx="1.7" fill="' + l + '" stroke="' + d + '" stroke-width=".9"/>' +
-      glyph(m || 'heart', 6.4, 0, 3.4, rb ? RBW[0] : c, d) + '</g>' +
+      '<rect x="-7" y="-1.7" width="14" height="3.4" rx="1.7" fill="' + (rb ? rbw(0, 0, 15, 0, 1) : l) + '" stroke="' + d + '" stroke-width=".9"/>' +
+      glyph(m || 'heart', 6.4, 0, 3.4, rb ? '#ffffff' : c, d) + '</g>' +
       glyph('sparkle', -4, -21, 2.6, c, d) + glyph('sparkle', 17, -20, 1.9, l, d);
   }
   function hatSvg(c, d, l, m, rb) {
-    return '<path d="M0 -45 L-15 -13 Q0 -8 15 -13 Z" fill="' + (rb ? 'url(#rbw)' : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+    return '<path d="M0 -45 L-15 -13 Q0 -8 15 -13 Z" fill="' + (rb ? rbw(0, -30, 34, 90, 1) : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>' +
       '<ellipse cx="0" cy="-12.5" rx="17" ry="3.6" fill="' + l + '" stroke="' + d + '" stroke-width="1"/>' +
-      glyph(m || 'star', 0, -24, 3.4, rb ? '#fff' : l, d) +
+      glyph(m || 'star', 0, -24, 3.4, rb ? '#ffffff' : l, d) +
       '<circle cx="0" cy="-45.5" r="3.2" fill="' + l + '" stroke="' + d + '" stroke-width=".9"/>';
   }
   function earringSvg(c, d, l, m, rb) {
@@ -1937,82 +2103,71 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       x = side;
       s += '<circle cx="' + x + '" cy="2.5" r="1.7" fill="' + d + '"/>' +
         '<path d="M' + x + ' 4.2V7" stroke="' + d + '" stroke-width="1"/>' +
-        glyph(m || 'star', x, 10.5, 3, rb ? RBW[0] : c, d);
+        glyph(m || 'star', x, 10.5, 3, rb ? rbw(x, 10.5, 8, 0, 1) : c, d);
     });
     return s;
   }
-  function glassesSvg(c, d, m, tint) {
-    function lens(x) {
-      if (m === 'heart') return '<path d="' + heartD(x, 4.4, 5.4) + '" fill="' + c + '" fill-opacity="' + tint + '" stroke="' + d + '" stroke-width="1.5" stroke-linejoin="round"/>';
-      if (m === 'star') return '<polygon points="' + starPts(x, 4.4, 6.2, 2.7) + '" fill="' + c + '" fill-opacity="' + tint + '" stroke="' + d + '" stroke-width="1.4" stroke-linejoin="round"/>';
-      if (m === 'flower') return glyph('flower', x, 4.4, 5.4, c, d).replace(/fill-opacity="[^"]*"/g, '');
-      return '<circle cx="' + x + '" cy="4.4" r="5.8" fill="' + c + '" fill-opacity="' + tint + '" stroke="' + d + '" stroke-width="1.5"/>';
-    }
-    return lens(-9) + lens(9) +
-      '<path d="M-3.4 3.8q3.4 -2.2 6.8 0" fill="none" stroke="' + d + '" stroke-width="1.5" stroke-linecap="round"/>' +
-      '<path d="M-14.7 3.4L-19.6 1.6M14.7 3.4L19.6 1.6" fill="none" stroke="' + d + '" stroke-width="1.5" stroke-linecap="round"/>';
-  }
   function maskSvg(c, d, l, m, rb) {
-    return '<path d="M-16.5 1Q0 -4.5 16.5 1Q16.5 7.5 0 9Q-16.5 7.5 -16.5 1Z" fill="' + (rb ? 'url(#rbw)' : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+    return '<path d="M-16.5 1Q0 -4.5 16.5 1Q16.5 7.5 0 9Q-16.5 7.5 -16.5 1Z" fill="' + (rb ? rbw(0, 3, 34, 0, 1) : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>' +
       '<ellipse cx="-7.6" cy="3.6" rx="4.2" ry="2.5" fill="#221d40" fill-opacity=".72"/>' +
       '<ellipse cx="7.6" cy="3.6" rx="4.2" ry="2.5" fill="#221d40" fill-opacity=".72"/>' +
       glyph(m || 'star', 0, -1.4, 2.6, l, d);
   }
   function ribbonSvg(c, d, l, m, rb) {
-    var fill = rb ? 'url(#rbw)' : c;
+    var fill = rb ? rbw(0, 5, 36, 0, 1) : c;
     return '<path d="M-1.6 4.4C-8 10 -18 8.6 -17 2.4C-16 -3.8 -6 -2 -1.6 1.8Z" fill="' + fill + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>' +
       '<path d="M1.6 4.4C8 10 18 8.6 17 2.4C16 -3.8 6 -2 1.6 1.8Z" fill="' + fill + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>' +
       '<path d="M-2 6.6C-4.6 11.4 -7.6 14.6 -10.6 16.6L-6.4 18.4C-3.4 15.4 -1 10.6 0 7.4Z" fill="' + l + '" stroke="' + d + '" stroke-width=".9" stroke-linejoin="round"/>' +
       '<path d="M2 6.6C4.6 11.4 7.6 14.6 10.6 16.6L6.4 18.4C3.4 15.4 1 10.6 0 7.4Z" fill="' + l + '" stroke="' + d + '" stroke-width=".9" stroke-linejoin="round"/>' +
-      '<ellipse cx="0" cy="4" rx="4.3" ry="3.9" fill="' + (rb ? RBW[1] : c) + '" stroke="' + d + '" stroke-width="1.1"/>' +
-      glyph(m || 'gem', 0, 4, 2.4, rb ? RBW[0] : l, d);
+      '<ellipse cx="0" cy="4" rx="4.3" ry="3.9" fill="' + (rb ? '#ffffff' : c) + '" stroke="' + d + '" stroke-width="1.1"/>' +
+      glyph(m || 'gem', 0, 4, 2.4, rb ? RBW[3] : l, d);
   }
   function necklaceSvg(c, d, l, m, rb) {
-    return '<path d="M-12.6 1Q0 10.4 12.6 1" fill="none" stroke="' + (rb ? RBW[2] : c) + '" stroke-width="1.9" stroke-linecap="round"/>' +
+    return '<path d="M-12.6 1Q0 10.4 12.6 1" fill="none" stroke="' + (rb ? rbw(0, 5, 24, 0, 1) : c) + '" stroke-width="1.9" stroke-linecap="round"/>' +
       '<circle cx="-8" cy="5.4" r="1.3" fill="' + d + '"/><circle cx="0" cy="8" r="1.4" fill="' + d + '"/><circle cx="8" cy="5.4" r="1.3" fill="' + d + '"/>' +
-      glyph(m || 'star', 0, 13.4, 4, rb ? RBW[0] : c, d) +
+      glyph(m || 'star', 0, 13.4, 4, rb ? rbw(0, 13.4, 9, 0, 1) : c, d) +
       glyph('sparkle', -17, 8, 2.2, l, d) + glyph('sparkle', 17, 9, 1.8, l, d);
   }
   function scarfSvg(c, d, l, m, rb) {
-    return '<path d="M-14.5 -1Q0 6.4 14.5 -1L14.5 6.6Q0 14 -14.5 6.6Z" fill="' + (rb ? 'url(#rbw)' : c) + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>' +
+    return '<path d="M-14.5 -1Q0 6.4 14.5 -1L14.5 6.6Q0 14 -14.5 6.6Z" fill="' + (rb ? rbw(0, 5, 30, 0, 1) : c) + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>' +
       '<path d="M2.6 8.4L8.6 24.6L3 22.8L-0.6 10.4Z" fill="' + l + '" stroke="' + d + '" stroke-width=".9" stroke-linejoin="round"/>' +
       glyph(m || 'snow', 4, 16, 2.6, c, d);
   }
   function wingsSvg(c, d, l, m, rb) {
-    var fill = rb ? 'url(#rbw)' : c, s = '';
+    var fill = rb ? rbw(0, -10, 88, 12, 2) : c, s = '', ink = rb ? '#ffffff' : l;
     [-1, 1].forEach(function (sg) {
       s += '<g transform="scale(' + sg + ' 1)">' +
         '<path d="M-3 -2C-14 -4 -33 -12 -40 -26C-46 -38 -34 -47 -22 -42C-11 -37 -4 -22 -3 -2Z" fill="' + fill + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>' +
-        '<path d="M-3 0C-11 3 -25 8 -28 16C-31 24 -20 27 -14 19C-9 12 -5 6 -3 0Z" fill="' + (rb ? 'url(#rbw)' : l) + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
-        '<path d="M-6 -6C-16 -14 -26 -22 -33 -32M-5 -3C-13 -6 -21 -8 -27 -8" fill="none" stroke="' + d + '" stroke-width=".9" opacity=".4"/>' +
-        '</g>';
+        '<path d="M-3 0C-11 3 -25 8 -28 16C-31 24 -20 27 -14 19C-9 12 -5 6 -3 0Z" fill="' + (rb ? fill : l) + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
+        '<path d="M-6 -6C-16 -14 -26 -22 -33 -32M-5 -3C-13 -6 -21 -8 -27 -8" fill="none" stroke="' + d + '" stroke-width=".9" opacity=".4"/>';
+      if (m === 'rainbow') s += glyph('rainbow', -23, -27, 7, ink, d);        // 양쪽 날개에 하나씩
+      else if (m && m !== 'butterfly') s += glyph(m, -22, -27, 5, ink, d);
+      s += '</g>';
     });
-    if (m && m !== 'butterfly' && m !== 'rainbow') s += glyph(m, 0, -8, 4, l, d);
-    if (m === 'rainbow') s += glyph('rainbow', 0, -10, 5, l, d);
     return s;
   }
   function capeSvg(c, d, l, m, rb) {
-    var s = '<path d="M-19 -2C-28 12 -40 38 -42 64Q0 73 42 64C40 38 28 12 19 -2Q0 7 -19 -2Z" fill="' + (rb ? 'url(#rbw)' : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+    var s = '<path d="M-19 -2C-28 12 -40 38 -42 64Q0 73 42 64C40 38 28 12 19 -2Q0 7 -19 -2Z" fill="' + (rb ? rbw(0, 30, 84, 75, 2) : c) + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>' +
       '<path d="M-19 -2Q0 7 19 -2L17 5.6Q0 14 -17 5.6Z" fill="' + l + '" stroke="' + d + '" stroke-width="1"/>' +
       '<path d="M-30 30Q0 38 30 30M-36 47Q0 55 36 47" fill="none" stroke="' + d + '" stroke-width=".9" opacity=".3"/>';
     if (m && m !== 'rainbow') {
-      s += glyph(m, 0, 22, 4.6, l, d) + glyph(m, -24, 44, 3, l, d) + glyph(m, 24, 44, 3, l, d);
+      s += glyph(m, 0, 22, 4.6, rb ? '#ffffff' : l, d) + glyph(m, -24, 44, 3, rb ? '#ffffff' : l, d) + glyph(m, 24, 44, 3, rb ? '#ffffff' : l, d);
     }
     return s;
   }
   function wandSvg(c, d, l, m, rb) {
     return '<rect x="-3" y="-2" width="28" height="4" rx="2" fill="' + l + '" stroke="' + d + '" stroke-width=".8"/>' +
-      '<circle cx="5" cy="0" r="2.1" fill="' + (rb ? RBW[2] : c) + '" stroke="' + d + '" stroke-width=".6"/>' +
-      glyph(m || 'star', 29, 0, 6.2, rb ? RBW[0] : c, d) +
+      '<circle cx="5" cy="0" r="2.1" fill="' + (rb ? RBW[3] : c) + '" stroke="' + d + '" stroke-width=".6"/>' +
+      glyph(m || 'star', 29, 0, 6.2, rb ? rbw(29, 0, 14, 0, 1) : c, d) +
       glyph('sparkle', 19, -7, 2.3, l, d) + glyph('sparkle', 35, 5, 1.9, l, d);
   }
   function ringSvg(c, d, l, m, rb) {
-    return '<ellipse cx="1.4" cy="0" rx="2.6" ry="4.8" fill="none" stroke="' + (rb ? RBW[3] : c) + '" stroke-width="2.2"/>' +
-      glyph(m || 'gem', 1.4, -5.2, 3, rb ? RBW[0] : l, d);
+    return '<ellipse cx="1.4" cy="0" rx="2.6" ry="4.8" fill="none" stroke="' + (rb ? rbw(1.4, 0, 12, 0, 1) : c) + '" stroke-width="2.2"/>' +
+      glyph(m || 'gem', 1.4, -5.2, 3, rb ? '#ffffff' : l, d);
   }
   function braceletSvg(c, d, l, m, rb) {
-    return '<ellipse cx="1" cy="0" rx="2.4" ry="5" fill="none" stroke="' + (rb ? RBW[3] : c) + '" stroke-width="2"/>' +
-      glyph(m || 'gem', 1, -5.6, 2.4, l, d) + glyph(m || 'gem', 1, 5.6, 2, l, d);
+    return '<ellipse cx="1" cy="0" rx="2.4" ry="5" fill="none" stroke="' + (rb ? rbw(1, 0, 12, 0, 1) : c) + '" stroke-width="2"/>' +
+      glyph(m || 'gem', 1, -5.6, 2.4, rb ? '#ffffff' : l, d) + glyph(m || 'gem', 1, 5.6, 2, rb ? '#ffffff' : l, d);
   }
 
   // ---- 고양이 세 가지 ----
@@ -2035,41 +2190,30 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       '</g>';
   }
   // 고양이 귀 머리띠: 머리 위로 지나가는 띠 + 선택한 색의 귀 두 개, 안쪽은 핑크
-  function catbandSvg(c, d, l) {
-    var s = '', sg, bx;
+  function catbandSvg(c, d, l, rb) {
+    var s = '', sg, bx, ear = rb ? rbw(0, -22, 44, 0, 1) : c, band = rb ? rbw(0, -15, 36, 0, 1) : c;
     for (sg = -1; sg <= 1; sg += 2) {
       bx = 11.5 * sg;
-      s += '<path d="M' + fmt(bx - 6.4) + ' -15.4 L' + fmt(bx - 2.7) + ' -29.2 Q' + fmt(bx) + ' -31.3 ' + fmt(bx + 2.7) + ' -29.2 L' + fmt(bx + 6.4) + ' -15.4 Q' + fmt(bx) + ' -12.4 ' + fmt(bx - 6.4) + ' -15.4 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>';
+      s += '<path d="M' + fmt(bx - 6.4) + ' -15.4 L' + fmt(bx - 2.7) + ' -29.2 Q' + fmt(bx) + ' -31.3 ' + fmt(bx + 2.7) + ' -29.2 L' + fmt(bx + 6.4) + ' -15.4 Q' + fmt(bx) + ' -12.4 ' + fmt(bx - 6.4) + ' -15.4 Z" fill="' + ear + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>';
       s += '<path d="M' + fmt(bx - 3.3) + ' -17.4 L' + fmt(bx - 1.5) + ' -26.3 Q' + fmt(bx) + ' -27.5 ' + fmt(bx + 1.5) + ' -26.3 L' + fmt(bx + 3.3) + ' -17.4 Q' + fmt(bx) + ' -15.3 ' + fmt(bx - 3.3) + ' -17.4 Z" fill="#ffb3d1"/>';
     }
     s += '<path d="M-16.4 -13.2Q0 -19.6 16.4 -13.2" fill="none" stroke="' + d + '" stroke-width="4.6" stroke-linecap="round"/>';
-    s += '<path d="M-16.4 -13.2Q0 -19.6 16.4 -13.2" fill="none" stroke="' + c + '" stroke-width="3.2" stroke-linecap="round"/>';
+    s += '<path d="M-16.4 -13.2Q0 -19.6 16.4 -13.2" fill="none" stroke="' + band + '" stroke-width="3.2" stroke-linecap="round"/>';
     s += glyph('heart', 0, -17.4, 2.7, '#fff4f8', d);
     s += glyph('sparkle', -19.8, -25.4, 2.2, l, d) + glyph('sparkle', 19.8, -26.8, 1.8, l, d);
     return s;
   }
   // 고양이 마법봉: 손에서 뻗는 막대 끝에 고양이 얼굴, 리본 하나
-  function catwandSvg(c, d, l) {
+  function catwandSvg(c, d, l, rb) {
     return '<rect x="-4" y="-1.5" width="26" height="3" rx="1.5" fill="' + l + '" stroke="' + d + '" stroke-width=".7"/>' +
-      '<circle cx="22.5" cy="0" r="2.4" fill="' + c + '" stroke="' + d + '" stroke-width=".7"/>' +
-      catGlyph(35, -1, 9.6, c, d) +
+      '<circle cx="22.5" cy="0" r="2.4" fill="' + (rb ? RBW[3] : c) + '" stroke="' + d + '" stroke-width=".7"/>' +
+      catGlyph(35, -1, 9.6, rb ? rbw(35, -1, 22, 0, 1) : c, d) +
       glyph('sparkle', 20, -9, 2.5, l, d) + glyph('sparkle', 47, 6, 1.9, l, d) + glyph('sparkle', 27, 9, 1.5, l, d);
   }
   // 아기 고양이: 매트 옆에 앉아서 꼬리를 살랑이고 고개를 끄덕여요 (발바닥이 y=0)
-  var rbGradSeq = 0;
   function kittenSvg(c, d, l, rb) {
-    var fill = c, defs = '';
-    if (rb) {
-      // 무지개 고양이: 몸통·귀·머리·꼬리에 파스텔 무지개 그라데이션을 실제로 칠해요
-      var gid = 'kidRB' + (++rbGradSeq);
-      defs = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="-13" y1="-2" x2="13" y2="-2">' +
-        '<stop offset="0" stop-color="#ff9ecb"/><stop offset="0.25" stop-color="#ffd166"/>' +
-        '<stop offset="0.5" stop-color="#8fe3a5"/><stop offset="0.75" stop-color="#8fd3ff"/>' +
-        '<stop offset="1" stop-color="#c3a9ff"/></linearGradient></defs>';
-      fill = 'url(#' + gid + ')';
-    }
-    return defs +
-      '<g class="k-tail"><path d="M9 -4 C19 -5 21.5 -16 16 -21.5 C13 -24 9.5 -21.5 10.6 -18.5" fill="none" stroke="' + fill + '" stroke-width="4.6" stroke-linecap="round"/></g>' +
+    var fill = rb ? rbw(1, -18, 38, 18, 1) : c;
+    return '<g class="k-tail"><path d="M9 -4 C19 -5 21.5 -16 16 -21.5 C13 -24 9.5 -21.5 10.6 -18.5" fill="none" stroke="' + fill + '" stroke-width="4.6" stroke-linecap="round"/></g>' +
       '<path d="M-10 0 C-12 -13 -9 -20 0 -20 C9 -20 12 -13 10 0 Z" fill="' + fill + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
       '<ellipse cx="1" cy="-7" rx="5.4" ry="8" fill="' + l + '"/>' +
       '<ellipse cx="-4.4" cy="-1" rx="3.5" ry="2.1" fill="' + l + '" stroke="' + d + '" stroke-width=".7"/>' +
@@ -2094,11 +2238,12 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       case 'crown': return crownSvg(c, d, l, m, rb);
       case 'tiara': return tiaraSvg(c, d, l, m, rb);
       case 'wreath': return wreathSvg(c, d, l, m, rb);
+      case 'headband': return headbandSvg(c, d, l, m, rb);
       case 'hairpin': return hairpinSvg(c, d, l, m, rb);
       case 'hat': return hatSvg(c, d, l, m, rb);
       case 'earring': return earringSvg(c, d, l, m, rb);
-      case 'glasses': return glassesSvg(c, d, m, 0.45);
-      case 'specs': return glassesSvg(c, d, m, 0.2);
+      case 'glasses': return glassesSvg(c, d, l, m, rb, 0.42);
+      case 'specs': return glassesSvg(c, d, l, m, rb, 0.18);
       case 'mask': return maskSvg(c, d, l, m, rb);
       case 'ribbon': return ribbonSvg(c, d, l, m, rb);
       case 'necklace': return necklaceSvg(c, d, l, m, rb);
@@ -2106,9 +2251,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       case 'wings': return wingsSvg(c, d, l, m, rb);
       case 'cape': return capeSvg(c, d, l, m, rb);
       case 'wand': return wandSvg(c, d, l, m, rb);
-      case 'catband': return catbandSvg(c, d, l);
-      case 'catwand': return catwandSvg(c, d, l);
-      case 'kitten': return kittenSvg(c, d, l, it.rb);
+      case 'catband': return catbandSvg(c, d, l, rb);
+      case 'catwand': return catwandSvg(c, d, l, rb);
+      case 'kitten': return kittenSvg(c, d, l, rb);
       case 'ring': return ringSvg(c, d, l, m, rb);
       case 'bracelet': return braceletSvg(c, d, l, m, rb);
     }
@@ -2120,7 +2265,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   function newItemId() { customSeq++; return 'k' + customSeq + '-' + Math.floor(Math.random() * 1000); }
   function makeItem(p) {
     var it = { id: newItemId(), text: p.text, type: p.type, slot: p.slot, tn: p.tn, color: p.color, dark: p.dark, light: p.light, cn: p.cn, m1: p.m1, m2: p.m2, rb: p.rb };
+    rbwPool = '';
     it.svg = buildSvg(it);
+    if (rbwPool) it.svg = '<defs>' + rbwPool + '</defs>' + it.svg;   // 이 아이템만의 무지개 그라데이션
     return it;
   }
   function customList() {
@@ -2282,9 +2429,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   function craftPartsFromText(raw) {
     var low = String(raw || '').toLowerCase();
     var out = { color: null, motif: null, type: null };
-    var c = findWord(COLORS, low, true); if (c) out.color = c.e;
-    var m = findWord(MOTIFS, low, true);
-    if (m && m.e.k !== 'rainbow') out.motif = m.e;          // 무지개는 색깔 줄에서만
+    var shapeRb = RBWSHAPE.test(low);
+    var c = findWord(COLORS, low.replace(RBWSHAPE_G, ' '), true); if (c) out.color = c.e;
+    if (shapeRb) out.motif = motifByKey('rainbow');
+    if (!out.motif) {
+      var m = findWord(MOTIFS, low, true);
+      if (m && m.e.k !== 'rainbow') out.motif = m.e;          // 무지개 색과 무지개 모양은 따로
+    }
     var t = findWord(GENTYPES, low, true); if (t) out.type = t.e;
     return out;
   }
@@ -2303,17 +2454,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   // 고른 칩 세 개를 [색깔] [모양] [종류] 순서의 말로 다시 써요
   function craftTextFromPick() {
     var c = craftPick.color, m = craftPick.motif, t = craftPick.type;
-    var parts = [];
-    if (c) parts.push(c.n);
-    if (m && m.k === 'cat') {
-      if (t && t.k === 'wreath') parts.push('고양이 귀 머리띠');
-      else if (t && t.k === 'wand') parts.push('고양이 마법봉');
-      else { parts.push('고양이'); if (t) parts.push(t.n); }
-    } else {
-      if (m) parts.push(m.n);
-      if (t) parts.push(t.n);
+    var col = c ? (c.rb ? '무지개' : c.n) : '';
+    var mn = !m ? '' : (m.k === 'rainbow' ? '무지개 모양' : m.n);
+    if (m && m.k === 'cat') {                                  // 고양이는 부위까지 정확하게
+      if (t && t.k === 'headband') return (col + ' 고양이 귀 머리띠').trim();
+      if (t && t.k === 'wand') return (col + ' 고양이 마법봉').trim();
     }
-    return parts.join(' ');
+    return [col, mn, t ? t.n : ''].filter(Boolean).join(' ');
   }
   function toggleCraftPick(kind, entry) {
     craftPick[kind] = (craftPick[kind] === entry) ? null : entry;
@@ -2342,24 +2489,31 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     COLORS.forEach(function (c) {
       if (!c.n) return;
       var sw = document.createElement('i');
-      sw.style.background = c.rb ? 'linear-gradient(90deg,#ff9ecb,#ffd166,#8fe3a5,#8fd3ff,#c3a9ff)' : c.hex;
+      sw.style.background = c.rb ? 'linear-gradient(90deg,#ff8a8a,#ffb26b,#ffe066,#8fe3a5,#7cc4ff,#8b9bfc,#c9a4ff)' : c.hex;
       var wrap = document.createElement('span');
       wrap.appendChild(sw); wrap.appendChild(document.createTextNode(c.n));
       addChipRow(cb, 'color', c, wrap, 'hint sw');
     });
     var mb = $('craftMotifs');
     MOTIFS.forEach(function (m) {
-      if (m.k === 'rainbow') return;
+      if (m.k === 'rainbow') {                                 // 무지개 모양은 그림 아이콘으로 구분해요
+        var sp = document.createElement('span');
+        sp.innerHTML = '<svg class="ic" viewBox="-10 -10 20 20" aria-hidden="true">' + glyph('rainbow', 0, 2.5, 7, '#fff', '#6b5b95') + '</svg>';
+        sp.appendChild(document.createTextNode(m.n));
+        var rbBtn = addChipRow(mb, 'motif', m, sp, 'hint');
+        rbBtn.setAttribute('aria-label', '무지개 모양');
+        return;
+      }
       addChipRow(mb, 'motif', m, m.n, 'hint');
     });
     var tb = $('craftTypes');
-    ['왕관', '화관', '선글라스', '리본', '날개', '망토', '마법봉', '목걸이', '머리핀', '모자'].forEach(function (w) {
+    ['왕관', '화관', '머리띠', '머리핀', '선글라스', '리본', '날개', '망토', '마법봉', '목걸이', '모자'].forEach(function (w) {
       var e = null;
       GENTYPES.forEach(function (t) { if (t.n === w) e = t; });
       if (e) addChipRow(tb, 'type', e, w, 'hint');
     });
     var eb = $('craftEx');
-    ['분홍 별 왕관', '무지개 나비 날개', '파란 하트 선글라스', '노란 꽃 화관', '보라 달 마법봉', '하늘색 리본', '은색 구름 망토', '분홍 고양이 귀 머리띠', '하늘색 고양이 마법봉', '아기 고양이'].forEach(function (w) {
+    ['분홍 별 왕관', '무지개 고양이 날개', '고양이 화관', '분홍 고양이 귀 머리띠', '파란 하트 선글라스', '노란 꽃 화관', '무지개 화관', '무지개 모양 마법봉', '보라 달 마법봉', '아기 고양이'].forEach(function (w) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'hint ex';
       b.textContent = w;
