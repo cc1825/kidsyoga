@@ -235,8 +235,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .hint.sw { padding-left: 8px; }
 .hint i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0, 0, 0, .18); }
 .hint .ic { width: 18px; height: 18px; display: inline-block; vertical-align: -4px; margin-right: 5px; overflow: visible; }
-.hint.cat { border-color: rgba(255, 217, 138, .55); background: rgba(255, 217, 138, .1); }
 .hint.ex { font-size: 13px; color: var(--ink); }
+.hint[aria-pressed="true"] { border-color: var(--gold); background: rgba(255, 217, 138, 0.18); color: var(--ink); }
 #craftMsg { margin: 0; font-size: 13px; color: var(--gold); min-height: 1.15em; }
 .craftFoot { display: flex; gap: 8px; align-items: stretch; position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(32, 28, 70, 0) 0%, #201c46 22%); padding: 8px 0 2px; margin-top: -2px; }
 .craftFoot .main { flex: 1; min-height: 52px; font-size: 19px; padding: 0 18px; }
@@ -1771,10 +1771,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     });
     mHits.sort(function (a, b) { return a.p - b.p; });
     if (!cHit && !tHit && !mHits.length && !catWord) return null;
+    // '고양이'는 모양 낱말로도 쓰여요: 고양이만 → 아기 고양이, 고양이+화관/머리띠 → 고양이 귀 머리띠, 고양이+마법봉 → 고양이 마법봉
+    var catMotif = !!(mHits.length && mHits[0].e.k === 'cat');
     var type;
     if (catType) type = typeByKey(catType);
+    else if (catMotif && tHit && tHit.e.k === 'wreath') type = typeByKey('catband');
+    else if (catMotif && tHit && tHit.e.k === 'wand') type = typeByKey('catwand');
     else if (tHit) type = tHit.e;
-    else if (catWord) type = typeByKey('kitten');                 // "고양이"만 적으면 매트 옆 아기 고양이
+    else if (catWord || catMotif) type = typeByKey('kitten');     // "고양이"만 적으면 매트 옆 아기 고양이
     else type = typeByKey(INFER[mHits.length ? mHits[0].e.k : ''] || 'tiara');
     var isCat = type.k === 'catband' || type.k === 'catwand' || type.k === 'kitten';
     var col = cHit ? cHit.e : (type.k === 'kitten' ? CATCOL : DEFAULT_COLOR);
@@ -2052,16 +2056,28 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       glyph('sparkle', 20, -9, 2.5, l, d) + glyph('sparkle', 47, 6, 1.9, l, d) + glyph('sparkle', 27, 9, 1.5, l, d);
   }
   // 아기 고양이: 매트 옆에 앉아서 꼬리를 살랑이고 고개를 끄덕여요 (발바닥이 y=0)
-  function kittenSvg(c, d, l) {
-    return '<g class="k-tail"><path d="M9 -4 C19 -5 21.5 -16 16 -21.5 C13 -24 9.5 -21.5 10.6 -18.5" fill="none" stroke="' + c + '" stroke-width="4.6" stroke-linecap="round"/></g>' +
-      '<path d="M-10 0 C-12 -13 -9 -20 0 -20 C9 -20 12 -13 10 0 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
+  var rbGradSeq = 0;
+  function kittenSvg(c, d, l, rb) {
+    var fill = c, defs = '';
+    if (rb) {
+      // 무지개 고양이: 몸통·귀·머리·꼬리에 파스텔 무지개 그라데이션을 실제로 칠해요
+      var gid = 'kidRB' + (++rbGradSeq);
+      defs = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="-13" y1="-2" x2="13" y2="-2">' +
+        '<stop offset="0" stop-color="#ff9ecb"/><stop offset="0.25" stop-color="#ffd166"/>' +
+        '<stop offset="0.5" stop-color="#8fe3a5"/><stop offset="0.75" stop-color="#8fd3ff"/>' +
+        '<stop offset="1" stop-color="#c3a9ff"/></linearGradient></defs>';
+      fill = 'url(#' + gid + ')';
+    }
+    return defs +
+      '<g class="k-tail"><path d="M9 -4 C19 -5 21.5 -16 16 -21.5 C13 -24 9.5 -21.5 10.6 -18.5" fill="none" stroke="' + fill + '" stroke-width="4.6" stroke-linecap="round"/></g>' +
+      '<path d="M-10 0 C-12 -13 -9 -20 0 -20 C9 -20 12 -13 10 0 Z" fill="' + fill + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
       '<ellipse cx="1" cy="-7" rx="5.4" ry="8" fill="' + l + '"/>' +
       '<ellipse cx="-4.4" cy="-1" rx="3.5" ry="2.1" fill="' + l + '" stroke="' + d + '" stroke-width=".7"/>' +
       '<ellipse cx="5.6" cy="-1" rx="3.5" ry="2.1" fill="' + l + '" stroke="' + d + '" stroke-width=".7"/>' +
       '<g class="k-head">' +
-        '<path d="M-10.4 -32 L-10 -47.4 L-2.1 -37.9 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
-        '<path d="M10.4 -32 L10 -47.4 L2.1 -37.9 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
-        '<circle cx="0" cy="-26.5" r="11.6" fill="' + c + '" stroke="' + d + '" stroke-width="1"/>' +
+        '<path d="M-10.4 -32 L-10 -47.4 L-2.1 -37.9 Z" fill="' + fill + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
+        '<path d="M10.4 -32 L10 -47.4 L2.1 -37.9 Z" fill="' + fill + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
+        '<circle cx="0" cy="-26.5" r="11.6" fill="' + fill + '" stroke="' + d + '" stroke-width="1"/>' +
         '<path d="M-9.1 -34.9 L-8.9 -43.9 L-4.5 -38.3 Z" fill="#ffb3d1"/>' +
         '<path d="M9.1 -34.9 L8.9 -43.9 L4.5 -38.3 Z" fill="#ffb3d1"/>' +
         '<ellipse cx="-4.4" cy="-27.6" rx="1.6" ry="2" fill="#3a2a4a"/><ellipse cx="4.4" cy="-27.6" rx="1.6" ry="2" fill="#3a2a4a"/>' +
@@ -2092,7 +2108,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       case 'wand': return wandSvg(c, d, l, m, rb);
       case 'catband': return catbandSvg(c, d, l);
       case 'catwand': return catwandSvg(c, d, l);
-      case 'kitten': return kittenSvg(c, d, l);
+      case 'kitten': return kittenSvg(c, d, l, it.rb);
       case 'ring': return ringSvg(c, d, l, m, rb);
       case 'bracelet': return braceletSvg(c, d, l, m, rb);
     }
@@ -2181,13 +2197,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     return box;
   }
 
-  // 작은 미리보기 그림: 아이템 그림을 정해진 칸에 맞춰 잘라 칩 안에 넣어요
-  var CAT_IC = {
-    kitten: '<svg class="ic" viewBox="-16 -49 40 50" aria-hidden="true">' + kittenSvg('#ffe3c2', '#c99a6a', '#fff4e6') + '</svg>',
-    catband: '<svg class="ic" viewBox="-20 -33 40 22" aria-hidden="true">' + catbandSvg('#ffd98a', '#c99a3e', '#fff2cc') + '</svg>',
-    catwand: '<svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(2 32) rotate(-38)">' + catwandSvg('#ffd98a', '#c99a3e', '#fff2cc') + '</g></svg>'
-  };
-
   function renderBag() {
     var box = $('bagPanel');
     if (!box) return;
@@ -2253,6 +2262,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     if (!canCraft()) return;
     $('craftWrap').hidden = false;
     $('craftIn').value = '';
+    craftPick = { color: null, motif: null, type: null };
+    paintCraftChips();
     draftItem = null;
     renderCraft();
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -2263,56 +2274,99 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     customSig = null;
     craftMsg('', false);
   }
-  function addCraftWord(word) {
-    var inp = $('craftIn');
-    var t = inp.value.replace(/\s+/g, ' ').trim();
-    inp.value = (t ? t + ' ' : '') + word;
+  // ---- 칩 고르기: 줄마다 하나만, 다시 누르면 해제 ----
+  var craftPick = { color: null, motif: null, type: null };
+  var craftChips = { color: [], motif: [], type: [] };
+
+  // 글에서 읽어 낸 색·모양·종류를 칩 선택 상태에 맞춰요 (직접 타이핑해도 칩이 따라 켜져요)
+  function craftPartsFromText(raw) {
+    var low = String(raw || '').toLowerCase();
+    var out = { color: null, motif: null, type: null };
+    var c = findWord(COLORS, low, true); if (c) out.color = c.e;
+    var m = findWord(MOTIFS, low, true);
+    if (m && m.e.k !== 'rainbow') out.motif = m.e;          // 무지개는 색깔 줄에서만
+    var t = findWord(GENTYPES, low, true); if (t) out.type = t.e;
+    return out;
+  }
+  function syncCraftPicks(raw) {
+    var p = craftPartsFromText(raw);
+    craftPick.color = p.color; craftPick.motif = p.motif; craftPick.type = p.type;
+    paintCraftChips();
+  }
+  function paintCraftChips() {
+    ['color', 'motif', 'type'].forEach(function (kind) {
+      craftChips[kind].forEach(function (b) {
+        b.setAttribute('aria-pressed', String(craftPick[kind] === b._entry));
+      });
+    });
+  }
+  // 고른 칩 세 개를 [색깔] [모양] [종류] 순서의 말로 다시 써요
+  function craftTextFromPick() {
+    var c = craftPick.color, m = craftPick.motif, t = craftPick.type;
+    var parts = [];
+    if (c) parts.push(c.n);
+    if (m && m.k === 'cat') {
+      if (t && t.k === 'wreath') parts.push('고양이 귀 머리띠');
+      else if (t && t.k === 'wand') parts.push('고양이 마법봉');
+      else { parts.push('고양이'); if (t) parts.push(t.n); }
+    } else {
+      if (m) parts.push(m.n);
+      if (t) parts.push(t.n);
+    }
+    return parts.join(' ');
+  }
+  function toggleCraftPick(kind, entry) {
+    craftPick[kind] = (craftPick[kind] === entry) ? null : entry;
+    $('craftIn').value = craftTextFromPick();
+    paintCraftChips();
     renderCraft();
+  }
+  function setCraftText(t) {
+    $('craftIn').value = t;
+    syncCraftPicks(t);
+    renderCraft();
+  }
+
+  function addChipRow(box, kind, entry, label, cls) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b._entry = entry;
+    b.setAttribute('aria-pressed', 'false');
+    if (typeof label === 'object') b.appendChild(label); else b.textContent = label;
+    b.addEventListener('click', function () { toggleCraftPick(kind, entry); });
+    craftChips[kind].push(b);
+    box.appendChild(b);
+    return b;
   }
   function buildCraftHints() {
     var cb = $('craftColors');
     COLORS.forEach(function (c) {
       if (!c.n) return;
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'hint sw';
-      b.innerHTML = '<i style="background:' + (c.rb ? 'linear-gradient(90deg,#ff9ecb,#ffd166,#8fe3a5,#8fd3ff,#c3a9ff)' : c.hex) + '"></i>' + c.n;
-      b.addEventListener('click', function () { addCraftWord(c.n); });
-      cb.appendChild(b);
+      var sw = document.createElement('i');
+      sw.style.background = c.rb ? 'linear-gradient(90deg,#ff9ecb,#ffd166,#8fe3a5,#8fd3ff,#c3a9ff)' : c.hex;
+      var wrap = document.createElement('span');
+      wrap.appendChild(sw); wrap.appendChild(document.createTextNode(c.n));
+      addChipRow(cb, 'color', c, wrap, 'hint sw');
     });
     var mb = $('craftMotifs');
     MOTIFS.forEach(function (m) {
       if (m.k === 'rainbow') return;
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'hint';
-      b.textContent = m.n;
-      b.addEventListener('click', function () { addCraftWord(m.n); });
-      mb.appendChild(b);
+      addChipRow(mb, 'motif', m, m.n, 'hint');
     });
     var tb = $('craftTypes');
-    [['아기 고양이', 'kitten'], ['고양이 귀 머리띠', 'catband'], ['고양이 마법봉', 'catwand']].forEach(function (c) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'hint cat';
-      b.innerHTML = CAT_IC[c[1]] + c[0];
-      b.setAttribute('aria-label', c[0] + ' 만들기');
-      b.addEventListener('click', function () { addCraftWord(c[0]); });
-      tb.appendChild(b);
-    });
     ['왕관', '화관', '선글라스', '리본', '날개', '망토', '마법봉', '목걸이', '머리핀', '모자'].forEach(function (w) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'hint';
-      b.textContent = w;
-      b.addEventListener('click', function () { addCraftWord(w); });
-      tb.appendChild(b);
+      var e = null;
+      GENTYPES.forEach(function (t) { if (t.n === w) e = t; });
+      if (e) addChipRow(tb, 'type', e, w, 'hint');
     });
     var eb = $('craftEx');
     ['분홍 별 왕관', '무지개 나비 날개', '파란 하트 선글라스', '노란 꽃 화관', '보라 달 마법봉', '하늘색 리본', '은색 구름 망토', '분홍 고양이 귀 머리띠', '하늘색 고양이 마법봉', '아기 고양이'].forEach(function (w) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'hint ex';
       b.textContent = w;
-      b.addEventListener('click', function () { $('craftIn').value = w; renderCraft(); });
+      b.addEventListener('click', function () { setCraftText(w); });
       eb.appendChild(b);
     });
-    $('craftIn').addEventListener('input', renderCraft);
+    $('craftIn').addEventListener('input', function () { syncCraftPicks($('craftIn').value); renderCraft(); });
     $('craftMake').addEventListener('click', function () {
       var p = parseItem($('craftIn').value);
       if (!p) return;
