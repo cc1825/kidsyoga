@@ -234,6 +234,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .hint { background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; font-size: 14px; min-height: 32px; white-space: nowrap; }
 .hint.sw { padding-left: 8px; }
 .hint i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0, 0, 0, .18); }
+.hint .ic { width: 18px; height: 18px; display: inline-block; vertical-align: -4px; margin-right: 5px; overflow: visible; }
+.hint.cat { border-color: rgba(255, 217, 138, .55); background: rgba(255, 217, 138, .1); }
 .hint.ex { font-size: 13px; color: var(--ink); }
 #craftMsg { margin: 0; font-size: 13px; color: var(--gold); min-height: 1.15em; }
 .craftFoot { display: flex; gap: 8px; align-items: stretch; position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(32, 28, 70, 0) 0%, #201c46 22%); padding: 8px 0 2px; margin-top: -2px; }
@@ -307,10 +309,11 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       <circle id="moonGlow" cx="344" cy="-6" r="46" fill="url(#glow)"/>
       <g id="stickers" pointer-events="none"></g>
       <circle id="ring" cx="344" cy="-6" r="24" fill="none" stroke="#ffd98a" stroke-width="1.5" opacity="0"/>
-      <circle cx="344" cy="-6" r="17" fill="#ffe7b0"/>
+      <g id="moon"><circle cx="344" cy="-6" r="17" fill="#ffe7b0"/>
       <circle cx="338" cy="-11" r="3.4" fill="#f1cf8e"/>
-      <circle cx="350" cy="0" r="2.4" fill="#f1cf8e"/>
+      <circle cx="350" cy="0" r="2.4" fill="#f1cf8e"/></g>
       <rect id="mat" x="30" y="252" width="340" height="14" rx="7" fill="#4a3f96" stroke="#6a5cc0" stroke-width="1"/>
+      <g id="pet" pointer-events="none"></g>
       <g id="fig" stroke="none">
         <g id="cBack"></g>
         <path id="tailP"/>
@@ -623,7 +626,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   var el = {};
   ['armFarP', 'handFar', 'slvFar', 'armFarBack', 'armFarFront', 'hipFar', 'legFarP', 'footFar', 'neck', 'torso', 'hipNear', 'legNearP', 'footNear',
    'armNearP', 'handNear', 'slvNear', 'head', 'mat', 'ring', 'tailP', 'tailTip', 'hood', 'face', 'hBack', 'hFront', 'hAcc',
-   'cBack', 'cNeck', 'cHand', 'cHead'].forEach(function (id) { el[id] = $(id); });
+   'cBack', 'cNeck', 'cHand', 'cHead', 'pet'].forEach(function (id) { el[id] = $(id); });
   el.glow = $('moonGlow');
   function fill(node, c) { node.setAttribute('fill', c); }
 
@@ -1020,18 +1023,64 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   // @@ROUTINES3_END
 
   // ---------- stars ----------
-  var seed = 7;
-  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-  var starsG = $('stars');
-  for (var si = 0; si < 36; si++) {
-    var sc = document.createElementNS(NS, 'circle');
-    sc.setAttribute('cx', (rnd() * 400).toFixed(1));
-    sc.setAttribute('cy', (-40 + rnd() * 300).toFixed(1));
-    sc.setAttribute('r', (0.7 + rnd() * 1.1).toFixed(2));
-    sc.setAttribute('fill', '#f4efff');
-    sc.setAttribute('class', 'tw');
-    sc.style.animationDelay = (rnd() * 4).toFixed(2) + 's';
-    starsG.appendChild(sc);
+  // The whole visible stage is one sky: on a wide screen the viewBox grows sideways (and, if it is very short,
+  // up and down) around the picture, so the stars and the sticker sheet cover everything she can see.
+  var NAT = { x: 10, y: -30, w: 380, h: 318 };     // the phone's stage: the picture keeps this shape and size
+  var sceneVB = { x: NAT.x, y: NAT.y, w: NAT.w, h: NAT.h };
+  function isWideStage() { return window.matchMedia('(orientation: landscape) and (min-width: 600px)').matches; }
+  function natX(x) { return +(NAT.x + (x - sceneVB.x) / sceneVB.w * NAT.w).toFixed(2); }
+  function natY(y) { return +(NAT.y + (y - sceneVB.y) / sceneVB.h * NAT.h).toFixed(2); }
+  function moveStickers(a, b) {       // a sticker keeps its place relative to the sky when the canvas changes
+    if (!prog || !prog.stickers || a.w === b.w && a.x === b.x) return;
+    prog.stickers.forEach(function (s) {
+      s.x = Math.round((b.x + (s.x - a.x) / a.w * b.w) * 10) / 10;
+      s.y = Math.round((b.y + (s.y - a.y) / a.h * b.h) * 10) / 10;
+    });
+  }
+  var starsG = $('stars'), starSeed = 7;
+  function starRnd() { starSeed = (starSeed * 16807) % 2147483647; return starSeed / 2147483647; }
+  function drawStars(box) {
+    if (!starsG) return;
+    starsG.innerHTML = '';
+    var n = Math.max(36, Math.round(36 * box.w / NAT.w));
+    starSeed = 7;
+    for (var i = 0; i < n; i++) {
+      var sc = document.createElementNS(NS, 'circle');
+      sc.setAttribute('cx', (box.x + 4 + starRnd() * (box.w - 8)).toFixed(1));
+      sc.setAttribute('cy', (box.y - 6 + starRnd() * (box.h - 22)).toFixed(1));
+      sc.setAttribute('r', (0.7 + starRnd() * 1.1).toFixed(2));
+      sc.setAttribute('fill', '#f4efff');
+      sc.setAttribute('class', 'tw');
+      sc.style.animationDelay = (starRnd() * 4).toFixed(2) + 's';
+      starsG.appendChild(sc);
+    }
+  }
+  // The stage box decides the viewBox: the picture keeps its 380x318 size and sits in the middle, and whatever
+  // room is left over on a wide screen belongs to the sky. The moon rides at the right end of it.
+  function fitScene() {
+    var sc = $('scene'), st = document.querySelector('.stage');
+    if (!sc || !st) return;
+    var box;
+    if (!isWideStage()) {
+      box = { x: NAT.x, y: NAT.y, w: NAT.w, h: NAT.h };
+    } else {
+      var W = st.clientWidth, H = st.clientHeight;
+      if (!W || !H) return;
+      var k = Math.min(W / NAT.w, H / NAT.h);
+      var vw = W / k, vh = H / k;
+      box = { x: 200 - vw / 2, y: 129 - vh / 2, w: vw, h: vh };
+    }
+    if (Math.abs(box.w - sceneVB.w) < 0.5 && Math.abs(box.x - sceneVB.x) < 0.5 && Math.abs(box.h - sceneVB.h) < 0.5) return;
+    var old = sceneVB;
+    sceneVB = box;
+    moveStickers(old, box);
+    sc.setAttribute('viewBox', fmt(box.x) + ' ' + fmt(box.y) + ' ' + fmt(box.w) + ' ' + fmt(box.h));
+    var dx = box.x + box.w - 46 - 344;             // 46 = the moon's own margin from the edge of the phone stage
+    var mo = $('moon'); if (mo) mo.setAttribute('transform', 'translate(' + fmt(dx) + ' 0)');
+    if (el.ring) el.ring.setAttribute('cx', f1(344 + dx));
+    if (el.glow) el.glow.setAttribute('cx', f1(344 + dx));
+    drawStars(box);
+    renderStickers(); saveProg();
   }
 
   // ---------- landscape fitting ----------
@@ -1065,9 +1114,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   }
   function fitStage() {
     if (!stageEl) return;
-    if (!window.matchMedia('(orientation: landscape) and (min-width: 600px)').matches) {
+    if (!isWideStage()) {
       stageEl.style.height = '';
       if (skyFill) skyFill.innerHTML = '';
+      fitScene();
       return;
     }
     var view = ($('play') && !$('play').hidden) ? $('play') : $('home');
@@ -1081,6 +1131,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     var h = Math.round(window.innerHeight - stageEl.offsetTop - reserve);
     stageEl.style.height = Math.max(200, h) + 'px';
     lastW = window.innerWidth; lastH = window.innerHeight;
+    fitScene();          // after the height is set, so the viewBox matches the stage before the sky is dotted
     paintSkyFill();
   }
   var lastW = 0, lastH = 0, fitT = 0;
@@ -1138,7 +1189,16 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   }
   // A brand-new device opens with nothing earned: no count, no stickers, an empty board. Everything below is
   // saved to this browser, so whatever she earns here stays here until she moves it with the backup code in ⚙️.
-  function saveProg() { prog.sound = { voice: voiceOn, chime: chimeOn, slow: slow }; prog.custom = customItems.map(function (it) { return { t: it.text, on: !!customOn[it.id] }; }); try { localStorage.setItem('yoga-progress', JSON.stringify(prog)); } catch (e) {} }
+  function saveProg() {
+    prog.sound = { voice: voiceOn, chime: chimeOn, slow: slow };
+    prog.custom = customItems.map(function (it) { return { t: it.text, on: !!customOn[it.id] }; });
+    // sticker spots are kept against the phone's stage (10..390), wherever they sit on a wider canvas,
+    // so the same record opens in the same place on every screen
+    var out = {};
+    for (var k in prog) out[k] = prog[k];
+    out.stickers = prog.stickers.map(function (s) { return { k: s.k, x: natX(s.x), y: natY(s.y), r: s.r, s: s.s }; });
+    try { localStorage.setItem('yoga-progress', JSON.stringify(out)); } catch (e) {}
+  }
   function accOpen(k) { return PREVIEW_ALL || prog.total >= ACC_AT[k]; }
   function applyAcc() { glassesOn = accOpen('glasses') && prog.glassesOn; hatOn = accOpen('hat') && prog.hatOn; neckOn = accOpen('neck') && prog.neckOn; }
   function specialIdx(id) { return SPECIALS.indexOf(id); }
@@ -1210,23 +1270,22 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   function viewBoxOf(k) { return STICK_VB; }
   function hitOf(k) { return SZ * 0.5; }
   function randSticker() {
-    // the pool holds every sticker the app can give: the nine little badges, every friend, and the nine character
-    // stickers, so a new one is always something she has not got yet (until she has them all)
-    var pool = SK.map(function (_, i) { return 's' + i; })
-      .concat(CHARS.map(function (c) { return 'f:' + c.id; }))
-      .concat(CSTICK.map(function (_, i) { return 'c' + i; }));
+    // the pool holds the nine character stickers and nothing else: every finished routine gives one of them,
+    // a new one first, and once she has all nine they start coming round again
+    var pool = CSTICK.map(function (_, i) { return 'c' + i; });
     var have = prog.stickers.concat(prog.tray).map(function (s) { return s.k; });
     var fresh = pool.filter(function (k) { return have.indexOf(k) < 0; });
     var src = fresh.length ? fresh : pool;
     return src[Math.floor(Math.random() * src.length)];
   }
   function placeSticker(k) {
+    // anywhere on the sky she can see, keeping clear of the fairy in the middle when there is room
     var x, y, tries = 0, half = Math.round(SZ * 0.42);
     do {
-      x = 24 + half + Math.random() * (352 - 2 * half);
-      y = -18 + half + Math.random() * (232 - 2 * half);
+      x = sceneVB.x + half + Math.random() * (sceneVB.w - 2 * half);
+      y = sceneVB.y + half + Math.random() * (sceneVB.h - 2 * half);
       tries++;
-    } while (tries < 10 && x > 110 && x < 290 && y > -8 && y < 240);
+    } while (tries < 12 && x > 112 && x < 288 && y > -14 && y < 246);
     var s = { k: k, x: Math.round(x), y: Math.round(y), r: Math.round(Math.random() * 50 - 25), s: +(0.8 + Math.random() * 0.4).toFixed(2) };
     prog.stickers.push(s); prog.stickers = prog.stickers.slice(-80);
     return s;
@@ -1242,7 +1301,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     box.setAttribute('role', 'group'); box.setAttribute('aria-label', '스티커 목록');
     var row = document.createElement('div'); row.className = 'trayrow';
     // only the stickers she really got wait here (press to stick, peel off the stage to send one back).
-    // The nine character stickers are not listed up front: they come out of the random pool like the badges.
+    // The nine character stickers are not listed up front: they come out of the random pool like every other sticker.
     prog.tray.forEach(function (t, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tk';
       b.setAttribute('aria-label', '스티커 붙이기');
@@ -1336,8 +1395,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       if (dragS.moved) {
         var p = svgPt(e);
         var hm = isChar(dragS.s.k) ? hitOf(dragS.s.k) * 0.9 : 14;
-        dragS.s.x = Math.round(clamp(p.x + dragS.dx, hm, 394 - hm));
-        dragS.s.y = Math.round(clamp(p.y + dragS.dy, -22 + (hm - 14) * 0.6, 284 - (hm - 14) * 0.6));
+        dragS.s.x = Math.round(clamp(p.x + dragS.dx, sceneVB.x + hm, sceneVB.x + sceneVB.w - hm));
+        dragS.s.y = Math.round(clamp(p.y + dragS.dy, sceneVB.y + hm * 0.6, sceneVB.y + sceneVB.h - hm * 0.6));
       }
     }
     renderStickers(); e.preventDefault();
@@ -1504,7 +1563,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       char: CHARS[charIdx].id,
       routine: ROUTINES[routineIdx].id,
       tray: prog.tray.map(function (t) { return t.k; }),
-      stickers: prog.stickers.map(function (s) { return { k: s.k, x: s.x, y: s.y, r: s.r, s: s.s }; }),
+      stickers: prog.stickers.map(function (s) { return { k: s.k, x: natX(s.x), y: natY(s.y), r: s.r, s: s.s }; }),      // against the phone stage, like the saved copy
       items: { glasses: !!prog.glassesOn, hat: !!prog.hatOn, neck: !!prog.neckOn },
       custom: customItems.map(function (it) { return { t: it.text, on: !!customOn[it.id] }; }),
       sound: { voice: voiceOn, chime: chimeOn, slow: slow }
@@ -1531,6 +1590,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     prog.total = Math.max(0, Math.floor(+o.total || 0));
     prog.glassesOn = !!(it.glasses || o.glasses); prog.hatOn = !!(it.hat || o.hat); prog.neckOn = !!(it.neck || o.neck);
     prog.tray = tray.slice(-80); prog.stickers = st.slice(-80);
+    moveStickers(NAT, sceneVB);        // the code carries phone-stage spots; open them on this canvas
     if (o.char) CHARS.forEach(function (c, i) { if (c.id === o.char) charIdx = i; });
     if (o.routine) ROUTINES.forEach(function (r, i) { if (r.id === o.routine) routineIdx = i; });
     if (!isOpen(CHARS[charIdx].id)) charIdx = 0;
@@ -1641,9 +1701,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     { w: ['보석', '다이아', '진주', 'gem', 'diamond'], k: 'gem', n: '보석' },
     { w: ['음표', '노래', 'music', 'note'], k: 'note', n: '음표' },
     { w: ['햇살', '태양', '해님', 'sun'], k: 'sun', n: '햇살' },
-    { w: ['물방울', '방울', 'drop'], k: 'drop', n: '물방울' }
+    { w: ['물방울', '방울', 'drop'], k: 'drop', n: '물방울' },
+    { w: ['고양이', '냥이', '야옹', 'cat', 'kitten'], k: 'cat', n: '고양이' }
   ];
-  // slot: head(머리) face(얼굴) neck(목) back(등·날개) hand(손)
+  // slot: head(머리) face(얼굴) neck(목) back(등·날개) hand(손) pet(매트 옆 친구)
   var TYPES = [
     { k: 'crown', slot: 'head', n: '왕관', w: ['왕관', 'crown'], dm: 'star' },
     { k: 'tiara', slot: 'head', n: '티아라', w: ['티아라', 'tiara'], dm: 'gem' },
@@ -1651,6 +1712,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     { k: 'hairpin', slot: 'head', n: '머리핀', w: ['머리핀', 'hairpin', 'hair clip', '집게핀', '클립'], dm: 'heart' },
     { k: 'hat', slot: 'head', n: '모자', w: ['모자', 'hat', 'cap', '고깔', '베레모', 'beanie'], dm: 'star' },
     { k: 'earring', slot: 'head', n: '귀걸이', w: ['귀걸이', 'earring', '이어링'], dm: 'star' },
+    // 고양이 아이템: 부위까지 정확히 읽어 주는 세 가지(sp = 자기 낱말로 따로 찾음)
+    { k: 'catband', slot: 'head', n: '고양이 귀 머리띠', w: ['고양이 귀 머리띠', '고양이 귀', '고양이 머리띠', '고양이 헤어밴드', '고양이밴드', '고양이귀', '냥이 귀', 'cat ears', 'cat ears headband'], dm: 'cat', sp: 1 },
+    { k: 'catwand', slot: 'hand', n: '고양이 마법봉', w: ['고양이 마법봉', '고양이 요술봉', '고양이 지팡이', '고양이마법봉', '냥이 마법봉', 'cat wand'], dm: '', sp: 1 },
+    { k: 'kitten', slot: 'pet', n: '아기 고양이', w: ['아기 고양이', '아기고양이', '새끼 고양이', '아기냥', '고양이', '냥이', 'kitten', 'cat'], dm: '', sp: 1 },
     { k: 'glasses', slot: 'face', n: '선글라스', w: ['선글라스', '썬글라스', 'sunglasses', 'shades', '고글', 'goggles'], dm: 'heart' },
     { k: 'specs', slot: 'face', n: '안경', w: ['안경', 'glasses', 'spectacles', '돋보기'], dm: '' },
     { k: 'mask', slot: 'face', n: '가면', w: ['가면', 'mask', '마스크'], dm: 'star' },
@@ -1684,23 +1749,37 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     return best;
   }
 
+  var GENTYPES = TYPES.filter(function (t) { return !t.sp; });
+  var CATBAND = /(고양이|냥이)\s*귀(?!걸이)|(고양이|냥이)\s*(머리띠|헤어밴드|밴드)|cat\s*ears?/;
+  var CATWAND = /(고양이|냥이)\s*(마법봉|요술봉|지팡이|완드)|cat\s*wand/;
+  var CATWORD = /고양이|냥이|냥|야옹/;
+  // 아기 고양이는 색을 말하지 않아도 크림색이 자연스러워요
+  var CATCOL = { n: '', hex: '#ffe3c2', dk: '#c99a6a', lt: '#fff4e6' };
+
   function parseItem(txt) {
     var raw = String(txt || '').replace(/\s+/g, ' ').trim();
     if (!raw) return null;
     var low = raw.toLowerCase();
     var cHit = findWord(COLORS, low, true);
-    var tHit = findWord(TYPES, low, true);
+    var catWord = CATWORD.test(raw) || /(^|[^a-z])cats?($|[^a-z])|kitten/.test(low);
+    var catType = CATBAND.test(raw) ? 'catband' : (CATWAND.test(raw) ? 'catwand' : '');
+    var tHit = findWord(GENTYPES, low, true);
     var mHits = [];
     MOTIFS.forEach(function (m) {
       var h = findWord([m], low, false);
       if (h) mHits.push(h);
     });
     mHits.sort(function (a, b) { return a.p - b.p; });
-    if (!cHit && !tHit && !mHits.length) return null;
-    var type = tHit ? tHit.e : typeByKey(INFER[mHits.length ? mHits[0].e.k : ''] || 'tiara');
-    var col = cHit ? cHit.e : DEFAULT_COLOR;
-    var m1 = mHits[0] ? mHits[0].e.k : (type.dm || '');
-    var m2 = mHits[1] ? mHits[1].e.k : (mHits[0] ? (type.dm || '') : '');
+    if (!cHit && !tHit && !mHits.length && !catWord) return null;
+    var type;
+    if (catType) type = typeByKey(catType);
+    else if (tHit) type = tHit.e;
+    else if (catWord) type = typeByKey('kitten');                 // "고양이"만 적으면 매트 옆 아기 고양이
+    else type = typeByKey(INFER[mHits.length ? mHits[0].e.k : ''] || 'tiara');
+    var isCat = type.k === 'catband' || type.k === 'catwand' || type.k === 'kitten';
+    var col = cHit ? cHit.e : (type.k === 'kitten' ? CATCOL : DEFAULT_COLOR);
+    var m1 = isCat ? '' : (mHits[0] ? mHits[0].e.k : (type.dm || ''));
+    var m2 = isCat ? '' : (mHits[1] ? mHits[1].e.k : (mHits[0] ? (type.dm || '') : ''));
     if (m1 === m2) m2 = '';
     var rb = !!(col.rb || m1 === 'rainbow' || m2 === 'rainbow');
     return {
@@ -1798,6 +1877,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       }
       return o;
     }
+    if (k === 'cat') return catGlyph(x, y, s, c, d);
     return '<circle cx="' + fmt(x) + '" cy="' + fmt(y) + '" r="' + fmt(s * 0.8) + '" fill="' + c + '"' + st + '/>';
   }
 
@@ -1931,6 +2011,67 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       glyph(m || 'gem', 1, -5.6, 2.4, l, d) + glyph(m || 'gem', 1, 5.6, 2, l, d);
   }
 
+  // ---- 고양이 세 가지 ----
+  // 작은 고양이 얼굴: 다른 아이템의 무늬로도 쓰고, 고양이 마법봉 머리에 달아요.
+  function catGlyph(x, y, s, c, d) {
+    var e = ' stroke="' + d + '" stroke-width="0.7" stroke-linejoin="round"';
+    return '<g>' +
+      '<path d="M' + fmt(x - s * 0.84) + ' ' + fmt(y - s * 0.1) + 'L' + fmt(x - s * 0.68) + ' ' + fmt(y - s * 0.98) + 'L' + fmt(x - s * 0.12) + ' ' + fmt(y - s * 0.6) + 'Z" fill="' + c + '"' + e + '/>' +
+      '<path d="M' + fmt(x + s * 0.84) + ' ' + fmt(y - s * 0.1) + 'L' + fmt(x + s * 0.68) + ' ' + fmt(y - s * 0.98) + 'L' + fmt(x + s * 0.12) + ' ' + fmt(y - s * 0.6) + 'Z" fill="' + c + '"' + e + '/>' +
+      '<path d="M' + fmt(x - s * 0.74) + ' ' + fmt(y - s * 0.3) + 'L' + fmt(x - s * 0.63) + ' ' + fmt(y - s * 0.8) + 'L' + fmt(x - s * 0.32) + ' ' + fmt(y - s * 0.58) + 'Z" fill="#ffb3d1"/>' +
+      '<path d="M' + fmt(x + s * 0.74) + ' ' + fmt(y - s * 0.3) + 'L' + fmt(x + s * 0.63) + ' ' + fmt(y - s * 0.8) + 'L' + fmt(x + s * 0.32) + ' ' + fmt(y - s * 0.58) + 'Z" fill="#ffb3d1"/>' +
+      '<circle cx="' + fmt(x) + '" cy="' + fmt(y + s * 0.08) + '" r="' + fmt(s * 0.74) + '" fill="' + c + '"' + e + '/>' +
+      '<circle cx="' + fmt(x - s * 0.27) + '" cy="' + fmt(y + s * 0.02) + '" r="' + fmt(s * 0.12 + 0.3) + '" fill="#3a2a4a"/>' +
+      '<circle cx="' + fmt(x + s * 0.27) + '" cy="' + fmt(y + s * 0.02) + '" r="' + fmt(s * 0.12 + 0.3) + '" fill="#3a2a4a"/>' +
+      '<path d="M' + fmt(x - s * 0.13) + ' ' + fmt(y + s * 0.3) + 'h' + fmt(s * 0.26) + 'l' + fmt(-s * 0.13) + ' ' + fmt(s * 0.15) + 'Z" fill="#f08aa4"/>' +
+      '<path d="M' + fmt(x - s * 0.62) + ' ' + fmt(y + s * 0.16) + 'L' + fmt(x - s * 1.06) + ' ' + fmt(y + s * 0.06) +
+        'M' + fmt(x - s * 0.62) + ' ' + fmt(y + s * 0.34) + 'L' + fmt(x - s * 1.06) + ' ' + fmt(y + s * 0.44) +
+        'M' + fmt(x + s * 0.62) + ' ' + fmt(y + s * 0.16) + 'L' + fmt(x + s * 1.06) + ' ' + fmt(y + s * 0.06) +
+        'M' + fmt(x + s * 0.62) + ' ' + fmt(y + s * 0.34) + 'L' + fmt(x + s * 1.06) + ' ' + fmt(y + s * 0.44) + '" stroke="' + d + '" stroke-width="0.6" opacity=".55" stroke-linecap="round"/>' +
+      '</g>';
+  }
+  // 고양이 귀 머리띠: 머리 위로 지나가는 띠 + 선택한 색의 귀 두 개, 안쪽은 핑크
+  function catbandSvg(c, d, l) {
+    var s = '', sg, bx;
+    for (sg = -1; sg <= 1; sg += 2) {
+      bx = 11.5 * sg;
+      s += '<path d="M' + fmt(bx - 6.4) + ' -15.4 L' + fmt(bx - 2.7) + ' -29.2 Q' + fmt(bx) + ' -31.3 ' + fmt(bx + 2.7) + ' -29.2 L' + fmt(bx + 6.4) + ' -15.4 Q' + fmt(bx) + ' -12.4 ' + fmt(bx - 6.4) + ' -15.4 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1.1" stroke-linejoin="round"/>';
+      s += '<path d="M' + fmt(bx - 3.3) + ' -17.4 L' + fmt(bx - 1.5) + ' -26.3 Q' + fmt(bx) + ' -27.5 ' + fmt(bx + 1.5) + ' -26.3 L' + fmt(bx + 3.3) + ' -17.4 Q' + fmt(bx) + ' -15.3 ' + fmt(bx - 3.3) + ' -17.4 Z" fill="#ffb3d1"/>';
+    }
+    s += '<path d="M-16.4 -13.2Q0 -19.6 16.4 -13.2" fill="none" stroke="' + d + '" stroke-width="4.6" stroke-linecap="round"/>';
+    s += '<path d="M-16.4 -13.2Q0 -19.6 16.4 -13.2" fill="none" stroke="' + c + '" stroke-width="3.2" stroke-linecap="round"/>';
+    s += glyph('heart', 0, -17.4, 2.7, '#fff4f8', d);
+    s += glyph('sparkle', -19.8, -25.4, 2.2, l, d) + glyph('sparkle', 19.8, -26.8, 1.8, l, d);
+    return s;
+  }
+  // 고양이 마법봉: 손에서 뻗는 막대 끝에 고양이 얼굴, 리본 하나
+  function catwandSvg(c, d, l) {
+    return '<rect x="-4" y="-1.5" width="26" height="3" rx="1.5" fill="' + l + '" stroke="' + d + '" stroke-width=".7"/>' +
+      '<circle cx="22.5" cy="0" r="2.4" fill="' + c + '" stroke="' + d + '" stroke-width=".7"/>' +
+      catGlyph(35, -1, 9.6, c, d) +
+      glyph('sparkle', 20, -9, 2.5, l, d) + glyph('sparkle', 47, 6, 1.9, l, d) + glyph('sparkle', 27, 9, 1.5, l, d);
+  }
+  // 아기 고양이: 매트 옆에 앉아서 꼬리를 살랑이고 고개를 끄덕여요 (발바닥이 y=0)
+  function kittenSvg(c, d, l) {
+    return '<g class="k-tail"><path d="M9 -4 C19 -5 21.5 -16 16 -21.5 C13 -24 9.5 -21.5 10.6 -18.5" fill="none" stroke="' + c + '" stroke-width="4.6" stroke-linecap="round"/></g>' +
+      '<path d="M-10 0 C-12 -13 -9 -20 0 -20 C9 -20 12 -13 10 0 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
+      '<ellipse cx="1" cy="-7" rx="5.4" ry="8" fill="' + l + '"/>' +
+      '<ellipse cx="-4.4" cy="-1" rx="3.5" ry="2.1" fill="' + l + '" stroke="' + d + '" stroke-width=".7"/>' +
+      '<ellipse cx="5.6" cy="-1" rx="3.5" ry="2.1" fill="' + l + '" stroke="' + d + '" stroke-width=".7"/>' +
+      '<g class="k-head">' +
+        '<path d="M-13.4 -24 L-15 -35 L-6 -30 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
+        '<path d="M13.4 -24 L15 -35 L6 -30 Z" fill="' + c + '" stroke="' + d + '" stroke-width="1" stroke-linejoin="round"/>' +
+        '<circle cx="0" cy="-26.5" r="11.6" fill="' + c + '" stroke="' + d + '" stroke-width="1"/>' +
+        '<path d="M-12.2 -26.4 L-13.4 -32.4 L-8.4 -29.2 Z" fill="#ffb3d1"/>' +
+        '<path d="M12.2 -26.4 L13.4 -32.4 L8.4 -29.2 Z" fill="#ffb3d1"/>' +
+        '<ellipse cx="-4.4" cy="-27.6" rx="1.6" ry="2" fill="#3a2a4a"/><ellipse cx="4.4" cy="-27.6" rx="1.6" ry="2" fill="#3a2a4a"/>' +
+        '<path d="M-1.6 -23.6h3.2l-1.6 1.8Z" fill="#f08aa4"/>' +
+        '<path d="M0 -21.8v1.5M0 -20.3q-1.9 1.7 -3.4 0M0 -20.3q1.9 1.7 3.4 0" fill="none" stroke="' + d + '" stroke-width=".7" stroke-linecap="round"/>' +
+        '<path d="M-6.4 -24L-13 -25.4M-6.4 -21.8L-13 -20.8M6.4 -24L13 -25.4M6.4 -21.8L13 -20.8" stroke="' + d + '" stroke-width=".6" opacity=".5" stroke-linecap="round"/>' +
+        '<circle cx="-8.4" cy="-24.2" r="2" fill="#ffb3d1" opacity=".45"/><circle cx="8.4" cy="-24.2" r="2" fill="#ffb3d1" opacity=".45"/>' +
+      '</g>';
+  }
+
   function buildSvg(it) {
     var c = it.color, d = it.dark, l = it.light, m = it.m1, rb = it.rb;
     switch (it.type) {
@@ -1949,6 +2090,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       case 'wings': return wingsSvg(c, d, l, m, rb);
       case 'cape': return capeSvg(c, d, l, m, rb);
       case 'wand': return wandSvg(c, d, l, m, rb);
+      case 'catband': return catbandSvg(c, d, l);
+      case 'catwand': return catwandSvg(c, d, l);
+      case 'kitten': return kittenSvg(c, d, l);
       case 'ring': return ringSvg(c, d, l, m, rb);
       case 'bracelet': return braceletSvg(c, d, l, m, rb);
     }
@@ -1974,19 +2118,40 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     var sig = items.map(function (o) { return o.id + '~' + o.text; }).join(',');
     if (sig !== customSig) {
       customSig = sig;
-      var back = '', neck = '', hand = '', head = '';
+      var back = '', neck = '', hand = '', head = '', pet = '';
       items.forEach(function (o) {
         if (o.slot === 'back') back += o.svg;
         else if (o.slot === 'neck') neck += o.svg;
         else if (o.slot === 'hand') hand += o.svg;
+        else if (o.slot === 'pet') { if (!pet) pet = o.svg; }      // one little friend beside the mat is enough
         else head += o.svg;
       });
       el.cBack.innerHTML = back; el.cNeck.innerHTML = neck; el.cHand.innerHTML = hand; el.cHead.innerHTML = head;
+      if (el.pet) el.pet.innerHTML = pet;
+      petParts = null;
     }
     var tr = 'translate(' + f1(g.sc[0]) + ' ' + f1(g.sc[1]) + ') rotate(' + (180 - g.ta).toFixed(1) + ') scale(' + g.k.toFixed(3) + ')';
     el.cBack.setAttribute('transform', tr);
     el.cNeck.setAttribute('transform', tr);
     el.cHand.setAttribute('transform', 'translate(' + f1(g.h1[0]) + ' ' + f1(g.h1[1]) + ') rotate(' + (90 - v[6]).toFixed(1) + ') scale(' + g.k.toFixed(3) + ')');
+    drawPet();
+  }
+
+  // 매트 옆의 아기 고양이: 매트 끝을 따라 앉아 있고, 요정이 움직이는 동안 같이 꼬리를 살랑이고 고개를 끄덕여요.
+  var petParts = null;
+  function drawPet() {
+    if (!el.pet) return;
+    if (!el.pet.firstChild) { el.pet.setAttribute('display', 'none'); return; }
+    el.pet.setAttribute('display', '');
+    var m = curMat || [30, 252, 340, 14];
+    var px = m[0] + 24, py = m[1] + m[3] + 9;
+    px = clamp(px, sceneVB.x + 20, sceneVB.x + sceneVB.w - 20);
+    py = clamp(py, sceneVB.y + 24, sceneVB.y + sceneVB.h - 3);
+    var bob = Math.sin(wagT * 1.9) * 0.7;
+    el.pet.setAttribute('transform', 'translate(' + f1(px) + ' ' + f1(py + bob) + ')');
+    if (!petParts) petParts = { tail: el.pet.querySelector('.k-tail'), head: el.pet.querySelector('.k-head') };
+    if (petParts.tail) petParts.tail.setAttribute('transform', 'rotate(' + (Math.sin(wagT * 2.4) * 14).toFixed(1) + ' 9 -4)');
+    if (petParts.head) petParts.head.setAttribute('transform', 'translate(0 ' + (Math.sin(wagT * 1.6 + 1) * 0.8).toFixed(2) + ') rotate(' + (Math.sin(wagT * 1.15) * 3).toFixed(1) + ' 0 -26)');
   }
 
   // 아직 열리지 않았어요 / 이제 만들 수 있어요
@@ -2015,6 +2180,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     it.box = box;
     return box;
   }
+
+  // 작은 미리보기 그림: 아이템 그림을 정해진 칸에 맞춰 잘라 칩 안에 넣어요
+  var CAT_IC = {
+    kitten: '<svg class="ic" viewBox="-23 -38 46 40" aria-hidden="true">' + kittenSvg('#ffe3c2', '#c99a6a', '#fff4e6') + '</svg>',
+    catband: '<svg class="ic" viewBox="-20 -33 40 22" aria-hidden="true">' + catbandSvg('#ffd98a', '#c99a3e', '#fff2cc') + '</svg>',
+    catwand: '<svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(2 32) rotate(-38)">' + catwandSvg('#ffd98a', '#c99a3e', '#fff2cc') + '</g></svg>'
+  };
 
   function renderBag() {
     var box = $('bagPanel');
@@ -2069,7 +2241,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     } else {
       prev.innerHTML = '<svg viewBox="' + itemBox(draftItem) + '" aria-hidden="true">' + draftItem.svg + '</svg>';
       $('craftName').textContent = draftItem.text;
-      $('craftParts').textContent = [draftItem.cn, motifName(draftItem.m1) === draftItem.cn ? '' : motifName(draftItem.m1), draftItem.tn].filter(Boolean).join(' · ');
+      $('craftParts').textContent = draftItem.slot === 'pet'
+        ? (draftItem.cn ? draftItem.cn + ' · ' : '') + '매트 옆에 앉아 있어요'
+        : [draftItem.cn, motifName(draftItem.m1) === draftItem.cn ? '' : motifName(draftItem.m1), draftItem.tn].filter(Boolean).join(' · ');
       craftMsg('', false);
     }
     $('craftMake').disabled = !p;
@@ -2115,6 +2289,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       mb.appendChild(b);
     });
     var tb = $('craftTypes');
+    [['아기 고양이', 'kitten'], ['고양이 귀 머리띠', 'catband'], ['고양이 마법봉', 'catwand']].forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'hint cat';
+      b.innerHTML = CAT_IC[c[1]] + c[0];
+      b.setAttribute('aria-label', c[0] + ' 만들기');
+      b.addEventListener('click', function () { addCraftWord(c[0]); });
+      tb.appendChild(b);
+    });
     ['왕관', '화관', '선글라스', '리본', '날개', '망토', '마법봉', '목걸이', '머리핀', '모자'].forEach(function (w) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'hint';
@@ -2123,7 +2305,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       tb.appendChild(b);
     });
     var eb = $('craftEx');
-    ['분홍 별 왕관', '무지개 나비 날개', '파란 하트 선글라스', '노란 꽃 화관', '보라 달 마법봉', '하늘색 리본', '은색 구름 망토'].forEach(function (w) {
+    ['분홍 별 왕관', '무지개 나비 날개', '파란 하트 선글라스', '노란 꽃 화관', '보라 달 마법봉', '하늘색 리본', '은색 구름 망토', '분홍 고양이 귀 머리띠', '하늘색 고양이 마법봉', '아기 고양이'].forEach(function (w) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'hint ex';
       b.textContent = w;
@@ -2467,6 +2649,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   buildPickers();
   renderStickers(); renderTray();
   showMode('home');
+  drawStars(sceneVB);
   syncBoardHeight();
   render();
   requestAnimationFrame(frame);
