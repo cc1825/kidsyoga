@@ -108,6 +108,17 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .seg i { display: block; height: 100%; width: 0; background: var(--gold); }
 .time { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 14px; margin-top: 6px; }
 .time b { font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* During a routine the first screen is exactly the stage, the cue, the progress bar and 남은 시간 — the buttons
+   start one screen below. Every line of the cue block keeps its own box, so a one-line cue, an empty tip or a
+   long name never moves the stage or the timer. */
+body.playing .stage { min-height: 180px; }
+body.playing .stage svg { width: 100%; height: 100%; max-height: none; }
+body.playing #play .kicker,
+body.playing #play .tip,
+body.playing #play .next { height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.playing #play .cue { height: calc(1.35em * 3); min-height: 0; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+@media (min-width: 900px) { body.playing #play .cue { height: calc(1.35em * 2); } }
 .controls { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; }
 .controls button { min-height: 58px; border-radius: 16px; font-family: var(--font-display); font-size: 18px; border: 1px solid var(--line); background: var(--soft); }
 .controls button.main { background: var(--gold); color: var(--gold-ink); border-color: transparent; font-size: 20px; padding: 0; }
@@ -1058,7 +1069,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   function drawStars(box) {
     if (!starsG) return;
     starsG.innerHTML = '';
-    var n = Math.max(36, Math.round(36 * box.w / NAT.w));
+    var n = Math.max(36, Math.round(36 * box.w * box.h / (NAT.w * NAT.h)));
     starSeed = 7;
     for (var i = 0; i < n; i++) {
       var sc = document.createElementNS(NS, 'circle');
@@ -1073,18 +1084,23 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   }
   // The stage box decides the viewBox: the picture keeps its 380x318 size and sits in the middle, and whatever
   // room is left over on a wide screen belongs to the sky. The moon rides at the right end of it.
+  // While a routine plays the stage is given a height of its own (see fitPlayStage), so the sky has to fill that
+  // box as well: the picture keeps its 380x318 size, room added under it on a tall phone screen becomes sky above
+  // the mat, and the moon rides at the top-right of that sky.
+  function stageFills() { return isWideStage() || document.body.classList.contains('playing'); }
   function fitScene() {
     var sc = $('scene'), st = document.querySelector('.stage');
     if (!sc || !st) return;
     var box;
-    if (!isWideStage()) {
+    if (!stageFills()) {
       box = { x: NAT.x, y: NAT.y, w: NAT.w, h: NAT.h };
     } else {
       var W = st.clientWidth, H = st.clientHeight;
       if (!W || !H) return;
       var k = Math.min(W / NAT.w, H / NAT.h);
       var vw = W / k, vh = H / k;
-      box = { x: 200 - vw / 2, y: 129 - vh / 2, w: vw, h: vh };
+      var tallSky = vh > NAT.h + 0.5 && vw <= NAT.w + 0.5;   // a portrait stage: the extra room is sky above the mat
+      box = { x: 200 - vw / 2, y: tallSky ? NAT.y + NAT.h - vh : 129 - vh / 2, w: vw, h: vh };
     }
     if (Math.abs(box.w - sceneVB.w) < 0.5 && Math.abs(box.x - sceneVB.x) < 0.5 && Math.abs(box.h - sceneVB.h) < 0.5) return;
     var old = sceneVB;
@@ -1092,9 +1108,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     moveStickers(old, box);
     sc.setAttribute('viewBox', fmt(box.x) + ' ' + fmt(box.y) + ' ' + fmt(box.w) + ' ' + fmt(box.h));
     var dx = box.x + box.w - 46 - 344;             // 46 = the moon's own margin from the edge of the phone stage
-    var mo = $('moon'); if (mo) mo.setAttribute('transform', 'translate(' + fmt(dx) + ' 0)');
-    if (el.ring) el.ring.setAttribute('cx', f1(344 + dx));
-    if (el.glow) el.glow.setAttribute('cx', f1(344 + dx));
+    var dy = box.y + 30;                           // 0 on a phone-shaped stage, less than 0 when there is more sky above
+    var mo = $('moon'); if (mo) mo.setAttribute('transform', 'translate(' + fmt(dx) + ' ' + fmt(dy) + ')');
+    if (el.ring) { el.ring.setAttribute('cx', f1(344 + dx)); el.ring.setAttribute('cy', f1(-6 + dy)); }
+    if (el.glow) { el.glow.setAttribute('cx', f1(344 + dx)); el.glow.setAttribute('cy', f1(-6 + dy)); }
     drawStars(box);
     renderStickers(); saveProg();
   }
@@ -1109,7 +1126,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   function paintSkyFill() {
     if (!skyFill) return;
     var W = stageEl.clientWidth, H = stageEl.clientHeight, html = '';
-    var pw = Math.min(W, ($('scene').getBoundingClientRect().width || W));
+    var pw = sceneVB.w > 0 ? Math.min(W, NAT.w * (W / sceneVB.w)) : W;   // the picture's width inside the box, not the box's
     var side = Math.max(0, (W - pw) / 2);
     skySeed = 11;
     [[0, side - 4], [W - side + 4, W]].forEach(function (band) {
@@ -1128,22 +1145,43 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     });
     skyFill.innerHTML = html;
   }
+  // The first screen while a routine plays is the stage, the cue, the bar and 남은 시간, ending exactly at the
+  // bottom edge: the buttons under the timer start one screen below, and every routine lands the same way.
+  function fitPlayStage() {
+    var play = $('play'), info = play && play.children[0], tblock = play && play.children[1];
+    if (!info || !tblock) return;
+    var pcs = getComputedStyle(play);
+    var gap = parseFloat(pcs.rowGap || pcs.gap) || 0;
+    var padTop = stackEl ? (parseFloat(getComputedStyle(stackEl).paddingTop) || 0) : 0;
+    var safeB = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;   // keep the timer off the home bar
+    var target = window.innerHeight - safeB;      // the bottom edge of the first screen, in page coordinates
+    var floor = Math.max(180, Math.round(window.innerHeight * 0.2));
+    var h = Math.round(target - (stageEl.getBoundingClientRect().top + window.scrollY) - padTop
+                      - info.offsetHeight - gap - tblock.offsetHeight);
+    for (var pass = 0; pass < 3; pass++) {        // a second pass pins the timer to the edge after line boxes round
+      stageEl.style.height = Math.max(floor, h) + 'px';
+      fitScene(); paintSkyFill();
+      var d = Math.round(target - (tblock.getBoundingClientRect().bottom + window.scrollY));
+      if (Math.abs(d) < 1) break;
+      h = Math.max(floor, h) + d;
+    }
+    lastW = window.innerWidth; lastH = window.innerHeight;
+  }
   function fitStage() {
     if (!stageEl) return;
+    if ($('play') && !$('play').hidden) { fitPlayStage(); return; }
     if (!isWideStage()) {
       stageEl.style.height = '';
       if (skyFill) skyFill.innerHTML = '';
       fitScene();
       return;
     }
-    var view = ($('play') && !$('play').hidden) ? $('play') : $('home');
+    var view = $('home');
     var block = null;
     if (view) for (var i = 0; i < view.children.length; i++) { if (view.children[i].offsetHeight > 0) { block = view.children[i]; break; } }
     var gapBelow = stackEl ? (parseFloat(getComputedStyle(stackEl).paddingTop) || 0) : 16;
     var avail = Math.round(window.innerHeight - stageEl.offsetTop);
     var reserve = (block ? block.offsetHeight : 0) + gapBelow + 8;
-    // while a routine plays, the pose matters more than the text: keep most of the height for the fairy
-    if ($('play') && !$('play').hidden) reserve = Math.min(reserve, Math.round(avail * 0.35));
     var h = Math.round(window.innerHeight - stageEl.offsetTop - reserve);
     stageEl.style.height = Math.max(200, h) + 'px';
     lastW = window.innerWidth; lastH = window.innerHeight;
@@ -1154,6 +1192,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   function fitOnResize() {          // a phone's URL bar sliding is not a resize worth re-flowing for
     clearTimeout(fitT);
     fitT = setTimeout(function () {
+      if (document.body.classList.contains('playing')) { fitStage(); return; }   // the timer has to stay on the edge
       if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 100) return;
       fitStage(); syncBoardHeight();
     }, 120);
@@ -1161,6 +1200,11 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   window.addEventListener('resize', fitOnResize);
   window.addEventListener('orientationchange', function () { setTimeout(fitStage, 260); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitStage(); syncBoardHeight(); });
+  // the header grows a little when the display font arrives; while a routine plays that moves everything under it
+  var topbarEl = document.querySelector('.topbar');
+  if (window.ResizeObserver && topbarEl) {
+    new ResizeObserver(function () { if (document.body.classList.contains('playing')) fitPlayStage(); }).observe(topbarEl);
+  }
 
   // ---------- state ----------
   var charIdx = 0, routineIdx = 0;
@@ -2719,6 +2763,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   }
   function showMode(m) {
     mode = m;
+    document.body.classList.toggle('playing', m === 'play');
     $('home').hidden = m !== 'home';
     $('play').hidden = m !== 'play';
     if (m === 'play') setEdit(false);
@@ -2742,6 +2787,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     var shh = $('soundHint'); if (shh) shh.hidden = true;
     setTimeout(function () { if (running && voiceOn && canSpeak && !heard && shh) shh.hidden = false; }, 3500);
     window.scrollTo(0, 0);
+    // the first frame draws the cue text and the display font settles a moment later: fit once more after both
+    requestAnimationFrame(function () { requestAnimationFrame(fitStage); });
+    setTimeout(fitStage, 150);
   }
   function goHome() {
     stopSpeech(); started = false; running = false; done = false;
@@ -2750,6 +2798,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     blend = { vec: cur.slice(), mat: curMat.slice() };
     t = 0;
     showMode('home');
+    window.scrollTo(0, 0);
   }
 
   $('startBtn').addEventListener('click', startRoutine);
@@ -2794,6 +2843,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
       showReward(earned ? recordDone() : [], earned); renderStickers(); renderProgress();
       if (earned) { applyChar(CHARS[charIdx]); renderProgress(); }
     }
+    revealBelow();
+  }
+  // while a routine plays the buttons and the reward wait one screen below: bring them up when it ends
+  function revealBelow() {
+    var rb = $('reward');
+    if (!rb || rb.hidden) return;
+    if (rb.getBoundingClientRect().bottom > window.innerHeight) rb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   var cache = {};
