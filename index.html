@@ -100,8 +100,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .card em { flex: none; font-style: normal; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .info { display: flex; flex-direction: column; gap: 6px; }
 .kicker { margin: 0; font-size: 14px; color: var(--gold); letter-spacing: 0.04em; }
-.cue { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.35; min-height: calc(1.35em * 3); text-wrap: balance; }
-.tip { margin: 0; color: var(--muted); font-size: 15px; }
+/* The breath words and the breathing hint under them are one run of text at one size: the hint carries straight
+   on after the breath words in gold and wraps with them, so it never sits alone under a reserved empty gap.
+   The block is exactly --sayLines lines at --sayBase, so the stage and the timer hold still whatever it says;
+   a rare long line is shrunk to fit (fitSay) instead of growing the block. */
+.say { margin: 0; --sayBase: 21px; --sayLines: 2; font-family: var(--font-display); font-size: var(--sayBase);
+  line-height: 1.34; height: calc(var(--sayBase) * 1.34 * var(--sayLines)); overflow: hidden; text-wrap: balance; }
+.say #cue { color: var(--ink); }
+.say .tip { color: var(--gold); }
 .next { margin: 0; color: var(--muted); font-size: 14px; min-height: 1.5em; }
 .segs { display: flex; gap: 6px; }
 .seg { flex: var(--w) 1 0; min-width: 0; height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; }
@@ -114,11 +120,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 body.playing .stage { min-height: 180px; }
 body.playing .stage svg { width: 100%; height: 100%; max-height: none; }
 body.playing #play .kicker,
-body.playing #play .tip,
 body.playing #play .next { height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.playing #play .cue { height: calc(1.35em * 3); min-height: 0; overflow: hidden;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-@media (min-width: 900px) { body.playing #play .cue { height: calc(1.35em * 2); } }
 .controls { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; }
 .controls button { min-height: 58px; border-radius: 16px; font-family: var(--font-display); font-size: 18px; border: 1px solid var(--line); background: var(--soft); }
 .controls button.main { background: var(--gold); color: var(--gold-ink); border-color: transparent; font-size: 20px; padding: 0; }
@@ -178,7 +180,7 @@ body.playing #play .cue { height: calc(1.35em * 3); min-height: 0; overflow: hid
 @media (min-width: 600px) {
   body { font-size: 18px; }
   h1 { font-size: 32px; }
-  .cue { font-size: 34px; }
+  .say { --sayBase: 24px; }
   .controls button { min-height: 68px; font-size: 22px; }
   .main { min-height: 68px; font-size: 24px; }
   .chip { width: 96px; font-size: 16px; min-height: 131px; }
@@ -189,7 +191,7 @@ body.playing #play .cue { height: calc(1.35em * 3); min-height: 0; overflow: hid
 }
 @media (min-width: 900px) {
   .stage svg { max-height: 70svh; }
-  .cue { font-size: 38px; min-height: calc(1.35em * 2); }
+  .say { --sayBase: 28px; --sayLines: 1; }
   #sky2 { --tray: 190px; }
   .tk { width: 56px; height: 56px; }
   .trayrow { max-width: 800px; }
@@ -214,6 +216,9 @@ body.playing #play .cue { height: calc(1.35em * 3); min-height: 0; overflow: hid
   .startbar { min-height: 44px; }
   .startbar .main { min-height: 48px; font-size: 20px; padding: 0 18px; }
   .stack { padding-top: 8px; }
+  /* a turned phone has little height: one line of breath words carries the hint too, and a long one is set a
+     little smaller, so the stage, the bar and 남은 시간 still end on the first screen */
+  .say { --sayBase: 20px; --sayLines: 1; }
 }
 
 /* ---- 나만의 아이템: 아이가 적은 말로 만드는 아이템 ---- */
@@ -410,8 +415,7 @@ body.playing #play .cue { height: calc(1.35em * 3); min-height: 0; overflow: hid
   <section id="play" style="gap:16px" hidden>
     <div class="info" aria-live="polite">
       <p class="kicker" id="kicker"></p>
-      <p class="cue" id="cue"></p>
-      <p class="tip" id="tip"></p>
+      <p class="say" id="say"><span id="cue"></span> <span class="tip" id="tip"></span></p>
       <p class="next" id="next"></p>
     </div>
     <div>
@@ -1150,6 +1154,7 @@ body.playing #play .cue { height: calc(1.35em * 3); min-height: 0; overflow: hid
   function fitPlayStage() {
     var play = $('play'), info = play && play.children[0], tblock = play && play.children[1];
     if (!info || !tblock) return;
+    fitSay();                   // the block's own size may have changed with the width
     var pcs = getComputedStyle(play);
     var gap = parseFloat(pcs.rowGap || pcs.gap) || 0;
     var padTop = stackEl ? (parseFloat(getComputedStyle(stackEl).paddingTop) || 0) : 0;
@@ -2855,6 +2860,20 @@ body.playing #play .cue { height: calc(1.35em * 3); min-height: 0; overflow: hid
   var cache = {};
   function setText(id, str) { if (cache[id] !== str) { cache[id] = str; $(id).textContent = str; } }
 
+  // The breath line and its hint are one fixed-height block (see .say in the style). If a line is too long for
+  // that block it is set a little smaller, down to 70%, instead of pushing the stage and the timer down.
+  var sayEl = null, lastSay = '';
+  function fitSay() {
+    if (!sayEl) sayEl = $('say');
+    if (!sayEl || !sayEl.clientHeight) return;
+    sayEl.style.fontSize = '';                                   // back to the size the width gives it
+    var base = parseFloat(getComputedStyle(sayEl).fontSize) || 22, size = base, guard = 0;
+    while (sayEl.scrollHeight > sayEl.clientHeight + 1 && guard++ < 20) {
+      size *= 0.96;
+      sayEl.style.fontSize = size.toFixed(2) + 'px';
+    }
+  }
+
   var FIN = { kicker: '끝!', cue: '오늘도 수고했어요. 푹 자고 내일 또 만나요. 잘 자요.', tip: '오늘 하루도 잘했어요.' };
   var TAIL_SAY = '이제 조용히 쉬어요. 숨이 들어오고 나가는 것만 느껴요.';
 
@@ -2905,6 +2924,7 @@ body.playing #play .cue { height: calc(1.35em * 3); min-height: 0; overflow: hid
       next = idx < R.steps.length - 1 ? '다음 · ' + R.steps[idx + 1].name : '마지막 동작이에요';
     }
     setText('kicker', kicker); setText('cue', cue); setText('tip', tip); setText('next', next);
+    if (lastSay !== cue + '\u0001' + tip) { lastSay = cue + '\u0001' + tip; fitSay(); }
     if ((running || done) && segKey !== lastSeg) { lastSeg = segKey; speak(say); }
 
     var total = 0, before = 0;
