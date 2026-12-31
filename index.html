@@ -1288,11 +1288,16 @@ body.playing #play .next { height: 1.5em; white-space: nowrap; overflow: hidden;
     '<path d="M0 6L-3 12H3Z" fill="#c9b8ff"/><ellipse cx="0" cy="-3" rx="9" ry="11" fill="#7ad0c0" stroke="#4fb0a0" stroke-width="1.2"/><ellipse cx="-3" cy="-7" rx="2.4" ry="3.6" fill="#fff" opacity="0.6"/>',
     '<path d="M0 -14Q2 -2 14 0Q2 2 0 14Q-2 2 -14 0Q-2 -2 0 -14Z" fill="#bfe6ff" stroke="#8fcaf0" stroke-width="1" stroke-linejoin="round"/>'
   ];
-  // nine character stickers cut from the 3x3 sheet
+  // twenty character stickers: nine cut from the 3x3 Sanrio sheet, then 은서's own 라마몬스 (Lamamons) set of 11
+  // (c9..c19). The first nine keep their order, so every id already saved on a device still points at the same art.
   var CSTICK = [
     { f: 'hello-kitty', n: '헬로키티' }, { f: 'my-melody', n: '마이멜로디' }, { f: 'kuromi', n: '쿠로미' },
     { f: 'cinnamoroll', n: '시나모롤' }, { f: 'pompompurin', n: '폼폼푸린' }, { f: 'pochacco', n: '포차코' },
-    { f: 'keroppi', n: '케로피' }, { f: 'little-twin-stars', n: '리틀트윈스타' }, { f: 'my-sweet-piano', n: '마이스위트피아노' }
+    { f: 'keroppi', n: '케로피' }, { f: 'little-twin-stars', n: '리틀트윈스타' }, { f: 'my-sweet-piano', n: '마이스위트피아노' },
+    { f: 'lama_01_pink', n: '핑크' }, { f: 'lama_02_kelly', n: 'Kelly' }, { f: 'lama_03_byeonbyeona', n: '변변이' },
+    { f: 'lama_04_sarang', n: '사랑이' }, { f: 'lama_05_smiling', n: '스마일링' }, { f: 'lama_06_kkumkkum', n: '꿈꿈이' },
+    { f: 'lama_07_jjirit', n: '찌릿이' }, { f: 'lama_08_gamdong', n: '감동이' }, { f: 'lama_09_sparring', n: '스파링' },
+    { f: 'lama_10_matyi', n: '만이니' }, { f: 'lama_11_jjirit_ghost', n: '찌릿이 (귀신)' }
   ];
   // Every sticker is drawn at one size, whichever art it comes from: a character cut-out, a little badge or a
   // friend's chip. Each art is measured once, then scaled and centred so it fills a SZ square - on the stage
@@ -1335,8 +1340,8 @@ body.playing #play .next { height: 1.5em; white-space: nowrap; overflow: hidden;
   function viewBoxOf(k) { return STICK_VB; }
   function hitOf(k) { return SZ * 0.5; }
   function randSticker() {
-    // the pool holds the nine character stickers and nothing else: every finished routine gives one of them,
-    // a new one first, and once she has all nine they start coming round again
+    // the pool holds the twenty character stickers (nine Sanrio + eleven Lamamons) and nothing else: every
+    // finished routine gives one of them, a new one first, and once she has all twenty they start coming round again
     var pool = CSTICK.map(function (_, i) { return 'c' + i; });
     var have = prog.stickers.concat(prog.tray).map(function (s) { return s.k; });
     var fresh = pool.filter(function (k) { return have.indexOf(k) < 0; });
@@ -1366,7 +1371,7 @@ body.playing #play .next { height: 1.5em; white-space: nowrap; overflow: hidden;
     box.setAttribute('role', 'group'); box.setAttribute('aria-label', '스티커 목록');
     var row = document.createElement('div'); row.className = 'trayrow';
     // only the stickers she really got wait here (press to stick, peel off the stage to send one back).
-    // The nine character stickers are not listed up front: they come out of the random pool like every other sticker.
+    // The twenty character stickers are not listed up front: they come out of the random pool like every other sticker.
     prog.tray.forEach(function (t, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tk';
       b.setAttribute('aria-label', '스티커 붙이기');
